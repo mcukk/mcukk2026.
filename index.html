@@ -1209,6 +1209,54 @@
       word-break: break-all;
     }
     .file-preview-note.show { display: block; }
+    .method-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-mid));
+      color: #14122d;
+      flex-shrink: 0;
+    }
+    .actual-preview-wrap {
+      display: none;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(4, 7, 22, 0.72);
+      border: 1px solid rgba(244, 208, 111, 0.28);
+      overflow: auto;
+      max-width: 100%;
+    }
+    .actual-preview-wrap.show { display: block; }
+    .actual-preview-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: #fde68a;
+    }
+    .actual-preview-img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: zoom-in;
+    }
+    .actual-preview-img.actual-raw {
+      max-width: none !important;
+      max-height: none !important;
+      cursor: zoom-out;
+    }
     .swal2-popup {
       font-family: 'Prompt', 'Sarabun', system-ui, sans-serif !important;
       border-radius: 18px !important;
@@ -1359,12 +1407,22 @@
       </div>
     </section>
 
-    <!-- VIEW 3: Scan QR -->
+    <!-- VIEW 3: Receive Stamp (Choose any 1 of 3 methods) -->
     <section class="view" id="view-scan">
-      <div class="card">
-        <h2 class="card-title">📷 สแกน QR Code ประจำฐาน/บูท</h2>
+      <div class="card" style="padding:12px 14px; background:linear-gradient(135deg, rgba(230,186,76,0.16), rgba(236,72,153,0.14));">
+        <div id="scan-methods-title" style="font-size:13.5px; font-weight:600; color:var(--gold-light); text-align:center;">
+          ✨ เลือกวิธีรับแสตมป์อย่างใดอย่างหนึ่งก็ได้ (1, 2 หรือ 3)
+        </div>
+        <div class="dim text-center" style="margin-top:3px;">
+          บันทึกลง Google Sheet เพื่อรับแสตมป์ได้ทันที — สแกนฐานไหนก่อนก็ได้ไม่ล็อคลำดับ
+        </div>
+      </div>
+
+      <!-- Method 1: Scan QR Code -->
+      <div class="card" id="method-card-qr">
+        <h2 class="card-title"><span class="method-badge" id="qr-method-badge">1</span> 📷 สแกน QR Code</h2>
         <p class="muted mb-2" style="margin-top:0;">
-          ส่องกล้องไปที่ป้าย QR Code ของแต่ละบูท หรือสามารถใช้<b>กล้องมือถือ / แอป LINE</b> สแกนป้าย QR ได้โดยตรงเช่นกัน
+          ส่องกล้องหลังไปที่ป้าย QR Code ของแต่ละบูท หรือใช้<b>กล้องมือถือ / แอป LINE</b> สแกนป้าย QR ได้โดยตรงเช่นกัน
         </p>
 
         <div class="scanner-box">
@@ -1385,26 +1443,58 @@
         <p class="dim mt-2 text-center" id="scanner-error-msg" style="color:#fda4af; display:none; line-height:1.55;"></p>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">📱 บันทึกแสตมป์ด้วยเบอร์โทร (กรณีกล้องใช้ไม่ได้)</h2>
+      <!-- Method 2: Enter Token (for QR) — hidden when Admin disables requireToken -->
+      <div class="card" id="method-card-token">
+        <h2 class="card-title"><span class="method-badge" id="token-method-badge">2</span> 🔑 กรอกรหัส Token (สำหรับ QR)</h2>
         <p class="muted" style="margin-top:0;">
-          กรอกเบอร์โทรศัพท์ที่ลงทะเบียนไว้ แล้วเลือกฐาน/บูทที่อยู่ตรงหน้าเพื่อบันทึกแสตมป์ได้ทันที (เริ่มฐานไหนก่อนก็ได้)
+          ดูรหัส Token บนป้าย QR ประจำฐาน/บูทแล้วกรอกเพื่อรับแสตมป์ได้ทันที (ระบบค้นหาฐานให้อัตโนมัติ)
         </p>
-        <form onsubmit="handlePhoneStamp(event)">
+        <form onsubmit="handleTokenStamp(event)">
           <div class="form-group">
-            <label class="field-label" for="manual-phone">เบอร์โทรศัพท์ที่ลงทะเบียน *</label>
-            <input type="tel" id="manual-phone" placeholder="08xxxxxxxx" inputmode="tel" required />
+            <label class="field-label" for="token-only-input">รหัส Token (สำหรับ QR) *</label>
+            <input type="text" id="token-only-input" placeholder="เช่น G1A9" autocomplete="off" required />
           </div>
-          <div class="form-group">
-            <label class="field-label" for="manual-station-select">เลือกฐาน/บูท *</label>
-            <select id="manual-station-select" required></select>
-          </div>
-          <div class="form-group" id="manual-token-wrap">
-            <label class="field-label" for="manual-token">รหัสยืนยัน (Token บนป้ายบูท)</label>
-            <input type="text" id="manual-token" placeholder="เช่น G1A9" />
-          </div>
-          <button type="submit" class="btn btn-pink btn-block">บันทึกแสตมป์ด้วยเบอร์โทร</button>
+          <button type="submit" class="btn btn-gold btn-block">บันทึกรับแสตมป์ด้วย Token</button>
         </form>
+      </div>
+
+      <!-- Method 3 (or 2 when Token is disabled): Upload Activity Photo -->
+      <div class="card" id="method-card-photo">
+        <h2 class="card-title"><span class="method-badge" id="photo-method-badge">3</span> 🖼️ เพิ่มรูปภาพกิจกรรม</h2>
+        <p class="muted" style="margin-top:0;">
+          เลือกฐาน/บูทและแนบรูปภาพกิจกรรมเข้าร่วมงาน ระบบจะบันทึกรูปลง Google Drive และให้แสตมป์ทันที
+        </p>
+        <form onsubmit="handlePhotoStamp(event)">
+          <div class="form-group">
+            <label class="field-label" for="photo-station-select">เลือกฐาน/บูท *</label>
+            <select id="photo-station-select" required></select>
+            <div id="photo-station-closed-note" class="dim mt-2" style="color:#fca5a5; display:none;">
+              ขณะนี้ทุกฐานปิดการเพิ่มรูปภาพกิจกรรม กรุณาใช้วิธีที่ 1 หรือ 2 แทนครับ
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="stamp-photo-file">เลือกรูปภาพกิจกรรม *</label>
+            <div class="file-upload-box">
+              <input type="file" id="stamp-photo-file" accept="image/*" onchange="previewActualImage('stamp-photo-file', 'stamp-photo-note', 'stamp-photo-wrap', 'stamp-photo-preview', 'stamp-photo-dim', 'stamp-photo-toggle')" required />
+              <div class="file-preview-note" id="stamp-photo-note"></div>
+              <div class="actual-preview-wrap" id="stamp-photo-wrap">
+                <div class="actual-preview-bar">
+                  <span id="stamp-photo-dim">ตัวอย่างภาพ</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="stamp-photo-toggle" style="padding:3px 9px; font-size:11px;" onclick="toggleActualImageSize('stamp-photo-preview', 'stamp-photo-toggle')">🔍 ดูขนาดจริง 100%</button>
+                </div>
+                <img id="stamp-photo-preview" class="actual-preview-img" alt="ตัวอย่างรูปภาพกิจกรรม" onclick="toggleActualImageSize('stamp-photo-preview', 'stamp-photo-toggle')" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-pink btn-block" id="btn-submit-photo-stamp">อัปโหลดรูปภาพและรับแสตมป์</button>
+        </form>
+      </div>
+
+      <!-- Empty state when all 3 methods are disabled -->
+      <div class="card text-center" id="scan-methods-empty" style="display:none;">
+        <div style="font-size:36px; margin-bottom:6px;">🔒</div>
+        <div style="font-size:15px; font-weight:600; color:var(--gold-light);">ขณะนี้ปิดรับแสตมป์ทุกช่องทาง</div>
+        <p class="dim mt-2" style="margin-bottom:0;">กรุณาติดต่อเจ้าหน้าที่เพื่อเปิดวิธีรับแสตมป์ในหน้าจัดการฐาน/บูทครับ</p>
       </div>
     </section>
 
@@ -1569,12 +1659,6 @@
                   <input type="number" id="set-req" min="1" max="20" required />
                 </div>
               </div>
-              <div class="form-group">
-                <label class="field-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                  <input type="checkbox" id="set-req-token" style="width:auto;" />
-                  บังคับตรวจสอบ Token จาก QR Code (ป้องกันการเดารหัสฐานเอง)
-                </label>
-              </div>
               <hr style="border:none; border-top:1px solid rgba(255,255,255,0.12); margin:14px 0;" />
               <div class="form-group">
                 <label class="field-label" for="set-cur-url">ลิงก์ข้อมูลหลักสูตร (QR 2 บนบัตรประจำตัว — ถ้ามี)</label>
@@ -1670,20 +1754,59 @@
           <label class="field-label" for="st-desc">คำอธิบายสั้น</label>
           <input type="text" id="st-desc" placeholder="รายละเอียดกิจกรรมที่บูท" />
         </div>
-        <div class="form-row stack-sm">
-          <div class="form-group">
-            <label class="field-label" for="st-token">รหัส Token (สำหรับ QR)</label>
+        <div class="form-group" style="padding:11px 12px; border-radius:12px; background:rgba(8,13,40,0.52); border:1px solid rgba(244,208,111,0.28);">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <label class="field-label" style="margin:0;">🖼️ ภาพกิจกรรมเข้าร่วมงาน</label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12.5px; color:#fde68a;">
+              <input type="checkbox" id="st-disable-photo" onchange="toggleStationPhotoInput()" style="width:auto;" />
+              ปิดไม่เพิ่มรูปภาพ
+            </label>
+          </div>
+          <div id="st-photo-wrap">
+            <div class="file-upload-box" style="margin-top:4px;">
+              <input type="file" id="st-photo-file" accept="image/*" onchange="previewActualImage('st-photo-file', 'st-photo-note', 'st-photo-preview-wrap', 'st-photo-preview', 'st-photo-dim', 'st-photo-toggle')" />
+              <div class="file-preview-note" id="st-photo-note"></div>
+              <div class="actual-preview-wrap" id="st-photo-preview-wrap">
+                <div class="actual-preview-bar">
+                  <span id="st-photo-dim">ตัวอย่างภาพ</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="st-photo-toggle" style="padding:3px 9px; font-size:11px;" onclick="toggleActualImageSize('st-photo-preview', 'st-photo-toggle')">🔍 ดูขนาดจริง 100%</button>
+                </div>
+                <img id="st-photo-preview" class="actual-preview-img" alt="ตัวอย่างภาพกิจกรรม" onclick="toggleActualImageSize('st-photo-preview', 'st-photo-toggle')" />
+              </div>
+            </div>
+            <div id="st-photo-existing" class="dim mt-2" style="display:none;"></div>
+          </div>
+          <div id="st-photo-disabled-note" class="dim" style="display:none; color:#fca5a5;">
+            ปิดการเพิ่มรูปภาพสำหรับฐาน/บูทนี้แล้ว
+          </div>
+        </div>
+        <div class="form-group" style="padding:11px 12px; border-radius:12px; background:rgba(8,13,40,0.52); border:1px solid rgba(244,208,111,0.28);">
+          <div class="flex-between" style="margin-bottom:6px; align-items:flex-start;">
+            <label class="field-label" style="margin:0;">🔑 รหัส Token (สำหรับ QR)</label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12.5px; color:#fde68a;">
+              <input type="checkbox" id="st-enable-token" checked onchange="toggleStationTokenInput()" style="width:auto;" />
+              เปิดใช้รหัส Token
+            </label>
+          </div>
+          <div id="st-token-field-wrap">
             <div style="display:flex; gap:6px;">
               <input type="text" id="st-token" placeholder="เช่น M1K4" />
               <button type="button" class="btn btn-ghost btn-sm" onclick="regenTokenField()" title="สุ่มใหม่">🎲</button>
             </div>
           </div>
-          <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:10px;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
-              <input type="checkbox" id="st-active" checked style="width:auto;" />
-              เปิดรับสแกน
-            </label>
+          <div id="st-token-disabled-note" class="dim" style="display:none; color:#fca5a5;">
+            ปิดใช้รหัส Token แล้ว — ฐานนี้จะเปิดรับเฉพาะ 1. สแกน QR Code และ 2. เพิ่มรูปภาพกิจกรรม
           </div>
+        </div>
+        <div class="form-row stack-sm" style="padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); margin-bottom:10px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+            <input type="checkbox" id="st-enable-qr" checked style="width:auto;" />
+            เปิดสแกน QR Code
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+            <input type="checkbox" id="st-active" checked style="width:auto;" />
+            เปิดใช้งานฐานนี้
+          </label>
         </div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button type="submit" class="btn btn-gold" style="flex:1;">บันทึก</button>
@@ -1916,7 +2039,7 @@
 
       if (fnName === 'getBootstrapData') {
         // action only
-      } else if (fnName === 'registerParticipant' || fnName === 'collectStamp' || fnName === 'collectStampByPhone' || fnName === 'redeemSouvenir') {
+      } else if (fnName === 'registerParticipant' || fnName === 'collectStamp' || fnName === 'collectStampByPhone' || fnName === 'collectStampByToken' || fnName === 'collectStampByPhoto' || fnName === 'redeemSouvenir') {
         addObj(args[0]);
       } else if (fnName === 'getParticipantState' || fnName === 'resetParticipantRedeem') {
         if (fnName === 'getParticipantState') {
@@ -2365,8 +2488,7 @@
       document.getElementById('hdr-subtitle').textContent = settings.eventSubtitle || '';
       document.getElementById('hdr-date').textContent = '📅 ' + (settings.eventDate || '');
 
-      const tokWrap = document.getElementById('manual-token-wrap');
-      if (tokWrap) tokWrap.style.display = settings.requireToken ? 'block' : 'none';
+      updateScanMethodsVisibility();
 
       const qlCur = document.getElementById('ql-curriculum');
       const qlMini = document.getElementById('ql-miniclass');
@@ -2430,16 +2552,147 @@
       document.getElementById('role-btn-teacher').classList.toggle('selected', r === 'teacher');
     }
 
+    function updateScanMethodsVisibility() {
+      const stations = appState.stations || [];
+      // ตรวจแต่ละช่องทางจากฐานที่เปิดใช้งานทั้งหมด:
+      // ถ้าไม่มีฐานใดเปิดช่องทางนั้นเลย ให้ซ่อนการ์ดช่องทางนั้นในหน้าสแกน QR ทันที
+      const anyQr = stations.length === 0 ? true : stations.some(st => st.enableQr !== false);
+      const anyToken = stations.length === 0 ? true : stations.some(st => st.enableToken !== false);
+      const anyPhoto = stations.length === 0 ? true : stations.some(st => !st.disablePhoto);
+
+      const qrCard = document.getElementById('method-card-qr');
+      const tokCard = document.getElementById('method-card-token');
+      const photoCard = document.getElementById('method-card-photo');
+      const emptyCard = document.getElementById('scan-methods-empty');
+
+      if (qrCard) qrCard.style.display = anyQr ? 'block' : 'none';
+      if (!anyQr && appState.scanning) stopCameraScanner();
+      if (tokCard) tokCard.style.display = anyToken ? 'block' : 'none';
+      if (photoCard) photoCard.style.display = anyPhoto ? 'block' : 'none';
+
+      // จัดเลขลำดับ 1, 2, 3 ใหม่ให้ต่อเนื่องเฉพาะช่องทางที่แสดงอยู่
+      let num = 1;
+      const visibleNums = [];
+      if (anyQr) {
+        const b = document.getElementById('qr-method-badge');
+        if (b) b.textContent = String(num);
+        visibleNums.push(num++);
+      }
+      if (anyToken) {
+        const b = document.getElementById('token-method-badge');
+        if (b) b.textContent = String(num);
+        visibleNums.push(num++);
+      }
+      if (anyPhoto) {
+        const b = document.getElementById('photo-method-badge');
+        if (b) b.textContent = String(num);
+        visibleNums.push(num++);
+      }
+
+      if (emptyCard) emptyCard.style.display = visibleNums.length === 0 ? 'block' : 'none';
+
+      const methodsTitle = document.getElementById('scan-methods-title');
+      if (methodsTitle) {
+        if (visibleNums.length === 0) {
+          methodsTitle.textContent = '🔒 ปิดรับแสตมป์ชั่วคราว';
+        } else if (visibleNums.length === 1) {
+          methodsTitle.textContent = '✨ ช่องทางรับแสตมป์ที่เปิดใช้งาน';
+        } else if (visibleNums.length === 2) {
+          methodsTitle.textContent = '✨ เลือกวิธีรับแสตมป์อย่างใดอย่างหนึ่งก็ได้ (1 หรือ 2)';
+        } else {
+          methodsTitle.textContent = '✨ เลือกวิธีรับแสตมป์อย่างใดอย่างหนึ่งก็ได้ (1, 2 หรือ 3)';
+        }
+      }
+
+      const closedNote = document.getElementById('photo-station-closed-note');
+      if (closedNote) {
+        closedNote.textContent = 'ขณะนี้ไม่มีฐานที่เปิดรับรูปภาพกิจกรรม กรุณาเลือกวิธีอื่นที่เปิดใช้งานอยู่ครับ';
+      }
+    }
+
     function renderPhoneStationOptions() {
-      const sel = document.getElementById('manual-station-select');
+      updateScanMethodsVisibility();
+      const sel = document.getElementById('photo-station-select') || document.getElementById('manual-station-select');
       if (!sel) return;
       const stampedSet = {};
       (appState.stamps || []).forEach(s => { stampedSet[s.stationCode] = true; });
-      const active = appState.stations || [];
+      const active = (appState.stations || []).filter(st => !st.disablePhoto);
+      const closedNote = document.getElementById('photo-station-closed-note');
+      const btnSubmit = document.getElementById('btn-submit-photo-stamp');
+      if (!active.length) {
+        sel.innerHTML = '<option value="">ไม่มีฐานที่เปิดรับรูปภาพกิจกรรม</option>';
+        sel.disabled = true;
+        if (closedNote) closedNote.style.display = 'block';
+        if (btnSubmit) btnSubmit.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      if (closedNote) closedNote.style.display = 'none';
+      if (btnSubmit) btnSubmit.disabled = false;
       sel.innerHTML = active.map(st => {
         const mark = stampedSet[st.code] ? '✓ ' : '';
         return `<option value="${esc(st.code)}">${mark}${esc(st.code)} — ${esc(st.name)}</option>`;
       }).join('');
+    }
+
+    function previewActualImage(inputId, noteId, wrapId, imgId, dimId, toggleId) {
+      const input = document.getElementById(inputId);
+      const note = document.getElementById(noteId);
+      const wrap = document.getElementById(wrapId);
+      const img = document.getElementById(imgId);
+      const dim = document.getElementById(dimId);
+      const toggle = document.getElementById(toggleId);
+      const file = input && input.files && input.files[0];
+
+      if (!file) {
+        if (note) { note.textContent = ''; note.classList.remove('show'); }
+        if (wrap) wrap.classList.remove('show');
+        if (img) { img.removeAttribute('src'); img.classList.remove('actual-raw'); }
+        if (toggle) toggle.textContent = '🔍 ดูขนาดจริง 100%';
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        if (note) {
+          note.style.color = '#fda4af';
+          note.textContent = `⚠ ไฟล์ "${file.name}" มีขนาดเกิน 5 MB กรุณาเลือกไฟล์ใหม่`;
+          note.classList.add('show');
+        }
+        input.value = '';
+        if (wrap) wrap.classList.remove('show');
+        if (img) { img.removeAttribute('src'); img.classList.remove('actual-raw'); }
+        return;
+      }
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      if (note) {
+        note.style.color = '#a7f3d0';
+        note.textContent = `✓ พร้อมอัปโหลด: ${file.name} (${kb} KB)`;
+        note.classList.add('show');
+      }
+      if (img && /^image\//i.test(file.type || '')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          img.onload = () => {
+            if (dim) dim.textContent = `ตัวอย่างภาพจริง: ${img.naturalWidth} × ${img.naturalHeight} px`;
+          };
+          img.classList.remove('actual-raw');
+          if (toggle) toggle.textContent = '🔍 ดูขนาดจริง 100%';
+          img.src = String(reader.result || '');
+          if (wrap) wrap.classList.add('show');
+        };
+        reader.readAsDataURL(file);
+      } else if (wrap) {
+        wrap.classList.remove('show');
+      }
+    }
+
+    function toggleActualImageSize(imgId, toggleId) {
+      const img = document.getElementById(imgId);
+      const toggle = document.getElementById(toggleId);
+      if (!img) return;
+      const isRaw = img.classList.toggle('actual-raw');
+      if (toggle) {
+        toggle.textContent = isRaw ? '↙️ ย่อพอดีกรอบ' : '🔍 ดูขนาดจริง 100%';
+      }
     }
 
     function applyParticipantPayload(res) {
@@ -2605,7 +2858,7 @@
                       <span class="stamp-seal">${got ? '✓' : '☆'}</span>
                     </div>
                     <div class="stamp-name">${esc(st.name)}</div>
-                    <div class="stamp-meta">${got ? '✔ รับแล้วเมื่อ ' + esc(fmtTime(got.scannedAt)) : esc(st.timeSlot || 'รอสแกน QR')}</div>
+                    <div class="stamp-meta">${got ? '✔ รับแล้วเมื่อ ' + esc(fmtTime(got.scannedAt)) : esc(st.timeSlot || 'รอสแกน QR')}${got && got.fileUrl ? ` • <a href="${esc(got.fileUrl)}" target="_blank" rel="noopener" style="color:#fde68a; text-decoration:none;">🖼️ ดูภาพ</a>` : ''}</div>
                   </div>
                 `;
               }).join('')}
@@ -2757,37 +3010,87 @@
       }
     }
 
-    async function handlePhoneStamp(e) {
+    async function handleTokenStamp(e) {
       e.preventDefault();
-      const phone = document.getElementById('manual-phone').value.trim();
-      const stationCode = document.getElementById('manual-station-select').value;
-      const token = document.getElementById('manual-token').value.trim().toUpperCase();
-      if (!phone || !stationCode) return showErrorAlert('ข้อมูลไม่ครบ', 'กรุณากรอกเบอร์โทรศัพท์และเลือกฐาน/บูท');
+      if (!appState.participant) {
+        showWarnAlert('กรุณาลงทะเบียนก่อน', 'กรุณาลงทะเบียนหรือเข้าสู่ระบบก่อนกรอกรหัส Token เพื่อรับแสตมป์ครับ');
+        return switchView('register');
+      }
+      const token = document.getElementById('token-only-input').value.trim().toUpperCase();
+      if (!token) return showErrorAlert('ข้อมูลไม่ครบ', 'กรุณากรอกรหัส Token บนป้ายบูท');
 
-      showSavingAlert('กำลังบันทึกแสตมป์...', 'กำลังบันทึกข้อมูลลง Google Sheet');
+      showSavingAlert('กำลังตรวจสอบ Token...', 'กำลังบันทึกแสตมป์ลง Google Sheet');
       try {
-        const res = await callApi('collectStampByPhone', { phone, stationCode, token, method: 'เบอร์โทรศัพท์' });
+        const res = await callApi('collectStampByToken', {
+          participantId: appState.participant.id,
+          phone: appState.participant.phone,
+          token,
+          method: 'รหัส Token',
+        });
         closeSavingAlert();
         if (!res.ok) {
-          return showErrorAlert('บันทึกแสตมป์ไม่สำเร็จ', res.error || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+          return showErrorAlert('บันทึกแสตมป์ไม่สำเร็จ', res.error || 'กรุณาตรวจสอบรหัส Token อีกครั้ง');
         }
-        document.getElementById('manual-token').value = '';
-        const isCurrent = appState.participant && res.participant.id === appState.participant.id;
-        if (isCurrent || !appState.participant) {
-          applyParticipantPayload(res);
-        }
+        document.getElementById('token-only-input').value = '';
+        applyParticipantPayload(res);
         if (res.duplicate) {
           await showWarnAlert('แสตมป์ซ้ำ', res.message || 'คุณได้รับแสตมป์นี้ไปแล้ว');
         } else {
           launchConfetti();
-          await showSuccessAlert('บันทึกแสตมป์สำเร็จ!', `${res.message} (${res.participant.fullName})`);
+          const extra = res.progress && res.progress.eligible && !res.participant.redeemed
+            ? '\nครบทุกฐานแล้ว! ไปที่เมนู “แลกของ” เพื่อดูหินแตกกลายเป็นกระเป๋าผ้าได้เลย'
+            : '';
+          await showSuccessAlert('บันทึกแสตมป์สำเร็จ!', (res.message || 'บันทึกเรียบร้อยแล้ว') + extra);
         }
-        if (isCurrent || !appState.participant) {
-          switchView(res.progress && res.progress.eligible && !res.duplicate ? 'reward' : 'passport');
-        }
+        switchView(res.progress && res.progress.eligible && !res.duplicate ? 'reward' : 'passport');
       } catch (err) {
         closeSavingAlert();
         showErrorAlert('บันทึกไม่สำเร็จ', err.message);
+      }
+    }
+
+    async function handlePhotoStamp(e) {
+      e.preventDefault();
+      if (!appState.participant) {
+        showWarnAlert('กรุณาลงทะเบียนก่อน', 'กรุณาลงทะเบียนหรือเข้าสู่ระบบก่อนอัปโหลดรูปภาพเพื่อรับแสตมป์ครับ');
+        return switchView('register');
+      }
+      const stationCode = document.getElementById('photo-station-select').value;
+      const fileInput = document.getElementById('stamp-photo-file');
+      const selectedFile = fileInput && fileInput.files ? fileInput.files[0] : null;
+      if (!stationCode) return showErrorAlert('ข้อมูลไม่ครบ', 'กรุณาเลือกฐาน/บูท');
+      if (!selectedFile) return showErrorAlert('ยังไม่ได้เลือกรูปภาพ', 'กรุณาเลือกรูปภาพกิจกรรมเข้าร่วมงานก่อนบันทึกครับ');
+
+      showSavingAlert('กำลังอัปโหลดรูปภาพ...', 'กำลังแปลงไฟล์ Base64 บันทึกลง Google Drive และ Google Sheet');
+      try {
+        const filePayload = await fileToBase64(selectedFile);
+        const res = await callApi('collectStampByPhoto', {
+          participantId: appState.participant.id,
+          phone: appState.participant.phone,
+          stationCode,
+          method: 'รูปภาพกิจกรรม',
+          ...filePayload,
+        });
+        closeSavingAlert();
+        if (!res.ok) {
+          return showErrorAlert('บันทึกแสตมป์ไม่สำเร็จ', res.error || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+        }
+        if (fileInput) fileInput.value = '';
+        previewActualImage('stamp-photo-file', 'stamp-photo-note', 'stamp-photo-wrap', 'stamp-photo-preview', 'stamp-photo-dim', 'stamp-photo-toggle');
+        applyParticipantPayload(res);
+        if (res.duplicate) {
+          await showWarnAlert('แสตมป์ซ้ำ', res.message || 'คุณได้รับแสตมป์นี้ไปแล้ว');
+        } else {
+          launchConfetti();
+          const extra = res.progress && res.progress.eligible && !res.participant.redeemed
+            ? '\nครบทุกฐานแล้ว! ไปที่เมนู “แลกของ” เพื่อดูหินแตกกลายเป็นกระเป๋าผ้าได้เลย'
+            : '';
+          await showSuccessAlert('อัปโหลดและรับแสตมป์สำเร็จ!', (res.message || 'บันทึกเรียบร้อยแล้ว') + extra);
+        }
+        switchView(res.progress && res.progress.eligible && !res.duplicate ? 'reward' : 'passport');
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('อัปโหลดไม่สำเร็จ', err.message);
       }
     }
 
@@ -2996,6 +3299,8 @@
         }
         appState.adminData = res;
         appState.adminRole = res.role;
+        appState.stations = (res.stations || []).filter(s => s.active);
+        renderPhoneStationOptions();
         applySettingsHeader(res.settings);
 
         document.getElementById('admin-login-card').style.display = 'none';
@@ -3188,6 +3493,19 @@
             </div>
             <div style="font-size:15px; font-weight:600; margin-top:5px;">${esc(st.name)}</div>
             <div class="dim">เวลา: ${esc(st.timeSlot || '-')} | Token: <b style="color:#f9a8d4;">${esc(st.token || '-')}</b></div>
+            <div class="dim" style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              ${st.enableQr === false
+                ? '<span class="status-badge dark-warn" style="font-size:10.5px; padding:2px 8px;">ปิดสแกน QR</span>'
+                : '<span class="status-badge dark-ok" style="font-size:10.5px; padding:2px 8px;">เปิดสแกน QR</span>'}
+              ${st.enableToken === false
+                ? '<span class="status-badge dark-warn" style="font-size:10.5px; padding:2px 8px;">ปิดใช้ Token</span>'
+                : '<span class="status-badge dark-ok" style="font-size:10.5px; padding:2px 8px;">เปิดใช้ Token</span>'}
+              ${st.disablePhoto
+                ? '<span class="status-badge dark-warn" style="font-size:10.5px; padding:2px 8px;">ปิดไม่เพิ่มรูปภาพ</span>'
+                : (st.activityImageUrl
+                    ? `<a href="${esc(st.activityImageUrl)}" target="_blank" rel="noopener" style="color:#fde68a; text-decoration:none; font-weight:500;">🖼️ ดูภาพกิจกรรมเข้าร่วมงาน</a>`
+                    : '<span class="status-badge dark-ok" style="font-size:10.5px; padding:2px 8px;">เปิดรับรูปภาพ</span>')}
+            </div>
             <div class="station-actions">
               <button type="button" class="btn btn-ghost btn-sm" onclick="copyStationUrl('${esc(st.code)}')">📋 คัดลอกลิงก์</button>
               <button type="button" class="btn btn-pink btn-sm" onclick="printSinglePoster('${esc(st.code)}')">🖨️ พิมพ์ป้าย QR</button>
@@ -3224,6 +3542,23 @@
       input.required = isOther;
     }
 
+    function toggleStationTokenInput() {
+      const enabled = document.getElementById('st-enable-token').checked;
+      document.getElementById('st-token-field-wrap').style.display = enabled ? 'block' : 'none';
+      document.getElementById('st-token-disabled-note').style.display = enabled ? 'none' : 'block';
+    }
+
+    function toggleStationPhotoInput() {
+      const disabled = document.getElementById('st-disable-photo').checked;
+      document.getElementById('st-photo-wrap').style.display = disabled ? 'none' : 'block';
+      document.getElementById('st-photo-disabled-note').style.display = disabled ? 'block' : 'none';
+      if (disabled) {
+        const inp = document.getElementById('st-photo-file');
+        if (inp) inp.value = '';
+        previewActualImage('st-photo-file', 'st-photo-note', 'st-photo-preview-wrap', 'st-photo-preview', 'st-photo-dim', 'st-photo-toggle');
+      }
+    }
+
     function openStationModal(code) {
       const st = code ? (appState.adminData.stations || []).find(x => x.code === code) : null;
       document.getElementById('modal-station-title').textContent = st ? `แก้ไขฐาน ${st.code}` : 'เพิ่มฐาน/บูทใหม่';
@@ -3253,7 +3588,25 @@
       document.getElementById('st-owner').value = st ? st.owner : '';
       document.getElementById('st-desc').value = st ? st.description : '';
       document.getElementById('st-token').value = st ? (st.token || randToken(4)) : randToken(4);
+      document.getElementById('st-enable-token').checked = st ? (st.enableToken !== false) : true;
+      toggleStationTokenInput();
+      document.getElementById('st-enable-qr').checked = st ? (st.enableQr !== false) : true;
       document.getElementById('st-active').checked = st ? st.active !== false : true;
+
+      // Reset & populate station activity photo controls
+      document.getElementById('st-disable-photo').checked = !!(st && st.disablePhoto);
+      document.getElementById('st-photo-file').value = '';
+      previewActualImage('st-photo-file', 'st-photo-note', 'st-photo-preview-wrap', 'st-photo-preview', 'st-photo-dim', 'st-photo-toggle');
+      const existingBox = document.getElementById('st-photo-existing');
+      if (st && st.activityImageUrl && !st.disablePhoto) {
+        existingBox.innerHTML = `ภาพที่บันทึกไว้แล้ว: <a href="${esc(st.activityImageUrl)}" target="_blank" rel="noopener" style="color:#fde68a;">🖼️ เปิดดูภาพกิจกรรม</a>`;
+        existingBox.style.display = 'block';
+      } else {
+        existingBox.style.display = 'none';
+        existingBox.innerHTML = '';
+      }
+      toggleStationPhotoInput();
+
       document.getElementById('modal-station').classList.add('open');
     }
 
@@ -3281,6 +3634,10 @@
         ? otherText
         : (BASE_META[selectedGroup] ? BASE_META[selectedGroup].label : groupSel.options[groupSel.selectedIndex].text);
 
+      const disablePhoto = document.getElementById('st-disable-photo').checked;
+      const photoInput = document.getElementById('st-photo-file');
+      const photoFile = (!disablePhoto && photoInput && photoInput.files) ? photoInput.files[0] : null;
+
       const obj = {
         code: document.getElementById('st-code').value.trim().toUpperCase(),
         baseGroup: selectedGroup,
@@ -3290,10 +3647,20 @@
         owner: document.getElementById('st-owner').value.trim(),
         description: document.getElementById('st-desc').value.trim(),
         token: document.getElementById('st-token').value.trim().toUpperCase() || randToken(4),
+        enableToken: document.getElementById('st-enable-token').checked,
+        enableQr: document.getElementById('st-enable-qr').checked,
         active: document.getElementById('st-active').checked,
+        disablePhoto: disablePhoto,
       };
-      showSavingAlert('กำลังบันทึกฐานกิจกรรม...', 'กำลังอัปเดตข้อมูลลง Google Sheet');
+      showSavingAlert(
+        'กำลังบันทึกฐานกิจกรรม...',
+        photoFile ? 'กำลังแปลงภาพ Base64 และอัปโหลดไปยัง Google Drive / Sheet' : 'กำลังอัปเดตข้อมูลลง Google Sheet'
+      );
       try {
+        if (photoFile) {
+          const filePayload = await fileToBase64(photoFile);
+          if (filePayload) Object.assign(obj, filePayload);
+        }
         const res = await callApi('saveStation', appState.adminPin, obj);
         closeSavingAlert();
         if (!res.ok) return showErrorAlert('บันทึกไม่สำเร็จ', res.error);
@@ -3328,7 +3695,6 @@
       document.getElementById('set-subtitle').value = settings.eventSubtitle || '';
       document.getElementById('set-rule').value = settings.rewardRuleMode || 'all';
       document.getElementById('set-req').value = settings.requiredCount || 11;
-      document.getElementById('set-req-token').checked = !!settings.requireToken;
       document.getElementById('set-cur-url').value = settings.curriculumUrl || '';
       document.getElementById('set-mini-url').value = settings.miniClassUrl || '';
       document.getElementById('set-eval-url').value = settings.evaluationUrl || '';
@@ -3349,7 +3715,6 @@
         eventSubtitle: document.getElementById('set-subtitle').value.trim(),
         rewardRuleMode: document.getElementById('set-rule').value,
         requiredCount: parseInt(document.getElementById('set-req').value, 10) || 3,
-        requireToken: document.getElementById('set-req-token').checked,
         curriculumUrl: document.getElementById('set-cur-url').value.trim(),
         miniClassUrl: document.getElementById('set-mini-url').value.trim(),
         evaluationUrl: document.getElementById('set-eval-url').value.trim(),
