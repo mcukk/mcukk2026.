@@ -1,0 +1,3507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>สะสมแสตมป์ QR | MCU Khon Kaen Open House 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --bg-navy: #071033;
+      --bg-indigo: #16154b;
+      --bg-plum: #4d1352;
+      --card-bg: rgba(16, 22, 62, 0.82);
+      --card-border: rgba(244, 208, 111, 0.36);
+      --gold-light: #fae49f;
+      --gold-mid: #e6ba4c;
+      --gold-dark: #c58f24;
+      --pink: #ec4899;
+      --pink-soft: #f472b6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --radius: 18px;
+      --shadow: 0 18px 40px rgba(3, 6, 24, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(900px 520px at 88% 8%, rgba(236, 72, 153, 0.28), transparent 60%),
+        radial-gradient(700px 460px at 12% 92%, rgba(230, 186, 76, 0.16), transparent 60%),
+        linear-gradient(145deg, var(--bg-navy) 0%, var(--bg-indigo) 52%, var(--bg-plum) 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle geometric ribbons inspired by MCU Open House badge */
+    .bg-ribbon {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-ribbon::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      border: 2px solid rgba(244, 208, 111, 0.14);
+      box-shadow: 0 0 80px rgba(236, 72, 153, 0.18);
+    }
+    .bg-ribbon::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: -80px;
+      width: 300px;
+      height: 140px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.14), rgba(230, 186, 76, 0.08));
+      transform: rotate(-28deg);
+      border-radius: 24px;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+    }
+    @media (min-width: 820px) {
+      .app-shell.admin-wide {
+        max-width: 980px;
+      }
+    }
+
+    /* Header */
+    .brand-header {
+      text-align: center;
+      padding: 16px 14px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(155deg, rgba(22, 28, 78, 0.88), rgba(71, 20, 82, 0.78));
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--bg-navy);
+      background: linear-gradient(90deg, var(--gold-light), var(--gold-mid));
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+    .brand-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 4px 0 6px;
+      letter-spacing: 0.8px;
+      background: linear-gradient(180deg, #fff3c4 0%, var(--gold-mid) 55%, #b97f1d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 208, 111, 0.28);
+    }
+    .demo-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .demo-banner.show { display: block; }
+
+    /* Cards & typography */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .dim { color: var(--text-dim); font-size: 12px; }
+
+    /* Pending QR notice */
+    .pending-qr-alert {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(230, 186, 76, 0.18));
+      border: 1px solid rgba(244, 114, 182, 0.55);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .pending-qr-alert.show { display: block; }
+
+    /* Forms */
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--gold-light);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 13, 40, 0.72);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-mid);
+      box-shadow: 0 0 0 3px rgba(230, 186, 76, 0.2);
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .form-row.stack-sm { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 60%, var(--gold-dark) 100%);
+      color: #14122d;
+      box-shadow: 0 8px 20px rgba(230, 186, 76, 0.28);
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    /* Segmented toggle */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(6, 10, 32, 0.65);
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: rgba(230, 186, 76, 0.2);
+      color: var(--gold-light);
+      border: 1px solid rgba(244, 208, 111, 0.35);
+    }
+
+    /* Participant Badge Card */
+    .id-card {
+      background: linear-gradient(140deg, #ffffff 0%, #fffbeb 100%);
+      color: #16183a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 2px solid var(--gold-mid);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .id-card-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0b1338;
+      margin: 0;
+    }
+    .id-card-school {
+      font-size: 12.5px;
+      color: #475569;
+      margin: 2px 0 0;
+    }
+    .id-chip {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .id-chip-code {
+      display: inline-block;
+      background: linear-gradient(135deg, #101944, #4d1352);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.6px;
+    }
+    .id-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .avatar-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 2.5px solid var(--gold-mid);
+      box-shadow: 0 4px 12px rgba(16, 25, 68, 0.22);
+      background: #fff;
+    }
+    .avatar-circle svg { width: 100%; height: 100%; display: block; }
+    .role-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+    .role-tag.teacher { background: #dbeafe; color: #1e3a8a; }
+    .role-tag.student { background: #fce7f3; color: #9d174d; }
+    .role-tag-dark.teacher { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); }
+    .role-tag-dark.student { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; border: 1px solid rgba(244, 114, 182, 0.4); }
+
+    /* Role avatar selector in Registration */
+    .role-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .role-option {
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 13, 40, 0.65);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      color: var(--text-muted);
+      font-family: inherit;
+    }
+    .role-option:hover { border-color: rgba(244, 208, 111, 0.45); }
+    .role-option.selected {
+      border-color: var(--gold-light);
+      background: linear-gradient(155deg, rgba(230, 186, 76, 0.2), rgba(236, 72, 153, 0.18));
+      box-shadow: 0 0 0 3px rgba(244, 208, 111, 0.22), 0 10px 22px rgba(0, 0, 0, 0.3);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .role-option .role-av-wrap {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #fff;
+    }
+    .role-option.selected .role-av-wrap {
+      border-color: var(--gold-light);
+    }
+    .role-option .role-av-wrap svg { width: 100%; height: 100%; display: block; }
+    .role-option .role-title { font-size: 14px; font-weight: 600; display: block; }
+    .role-option .role-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold-mid);
+      color: #14122d;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      place-items: center;
+    }
+    .role-option.selected .role-check { display: grid; }
+
+    /* Rock-to-Cute-Bag Coupon Animations */
+    .bag-stage {
+      position: relative;
+      width: 232px;
+      height: 232px;
+      margin: 6px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bag-stage svg {
+      width: 220px;
+      height: 228px;
+      overflow: visible;
+    }
+    .rock-idle {
+      animation: rockBob 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .rock-tremble {
+      animation: rockShake 0.45s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes rockBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.01); }
+    }
+    @keyframes rockShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-3px) rotate(-2.2deg); }
+      75% { transform: translateX(3px) rotate(2.2deg); }
+    }
+    .bag-reveal {
+      animation: bagPopIn 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+      transform-origin: center bottom;
+    }
+    @keyframes bagPopIn {
+      0% { transform: scale(0.35) translateY(20px); opacity: 0; }
+      60% { transform: scale(1.08) translateY(-6px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .sparkle-float {
+      animation: sparklePulse 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .sparkle-float.d2 { animation-delay: 0.6s; }
+    .sparkle-float.d3 { animation-delay: 1.1s; }
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+    /* Rock shatter overlay during cracking transition */
+    .rock-shatter-left {
+      animation: shatterLeft 0.68s ease-out forwards;
+      transform-origin: 90px 115px;
+    }
+    .rock-shatter-right {
+      animation: shatterRight 0.68s ease-out forwards;
+      transform-origin: 120px 115px;
+    }
+    .rock-shatter-top {
+      animation: shatterTop 0.65s ease-out forwards;
+      transform-origin: 105px 80px;
+    }
+    @keyframes shatterLeft {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-70px, -18px) rotate(-42deg); opacity: 0; }
+    }
+    @keyframes shatterRight {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(72px, -16px) rotate(40deg); opacity: 0; }
+    }
+    @keyframes shatterTop {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(0, -68px) rotate(26deg) scale(0.7); opacity: 0; }
+    }
+    .rock-glow-ring {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 228, 159, 0.55) 0%, rgba(236, 72, 153, 0.18) 55%, transparent 72%);
+      animation: glowBurst 0.8s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes glowBurst {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .coupon-user-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 25, 68, 0.06);
+      padding: 8px 14px;
+      border-radius: 999px;
+      margin-top: 6px;
+      text-align: left;
+    }
+    .coupon-user-row .avatar-circle { width: 42px; height: 42px; border-width: 2px; }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: rgba(6, 10, 32, 0.65);
+      border: 1px solid rgba(244, 208, 111, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .progress-label { font-size: 13px; color: var(--text-muted); }
+    .progress-val { font-size: 17px; font-weight: 700; color: var(--gold-light); }
+    .progress-track {
+      height: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--gold-mid), #34d399);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .heart-progress {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .heart-item {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .heart-item svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+    .heart-item.filled {
+      animation: heartPop 0.35s ease;
+      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.6));
+    }
+    @keyframes heartPop {
+      0% { transform: scale(0.7); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    /* Stamp Grid */
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+      gap: 8px;
+    }
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+    .group-time {
+      font-size: 11.5px;
+      color: #f9a8d4;
+      white-space: nowrap;
+    }
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 390px) {
+      .stamp-grid { grid-template-columns: 1fr; }
+    }
+    .stamp-grid.single {
+      grid-template-columns: 1fr;
+    }
+    .stamp-tile {
+      position: relative;
+      border-radius: 14px;
+      padding: 12px 12px 11px;
+      background: rgba(9, 14, 42, 0.64);
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 92px;
+      transition: transform 0.2s, border-color 0.25s, background 0.25s;
+    }
+    .stamp-tile.stamped {
+      border-style: solid;
+      border-color: rgba(244, 208, 111, 0.72);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(230, 186, 76, 0.14));
+      animation: stampPop 0.35s ease;
+    }
+    @keyframes stampPop {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .stamp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .stamp-code {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+    .stamp-seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.3);
+    }
+    .stamp-tile.stamped .stamp-seal {
+      border-style: solid;
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.26);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .stamp-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .stamp-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: auto;
+    }
+    .stamp-tile.stamped .stamp-meta {
+      color: #a7f3d0;
+    }
+
+    /* Quick action links */
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .quick-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Scanner */
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #05081d;
+      border: 1.5px solid rgba(244, 208, 111, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    #qr-reader { width: 100%; display: none; }
+    .scanner-placeholder {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.55;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .scanner-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Reward Coupon */
+    .coupon-box {
+      text-align: center;
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), #fff7dc);
+      color: #16183a;
+      border: 2.5px solid var(--gold-mid);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .coupon-box.locked {
+      background: rgba(9, 14, 42, 0.72);
+      color: var(--text-main);
+      border: 1.5px dashed rgba(244, 208, 111, 0.36);
+    }
+    .qr-frame {
+      display: inline-flex;
+      padding: 12px;
+      background: #fff;
+      border-radius: 14px;
+      border: 2px solid rgba(20, 18, 45, 0.12);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      margin: 12px 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .status-badge.ok { background: #d1fae5; color: #065f46; }
+    .status-badge.warn { background: #fef3c7; color: #92400e; }
+    .status-badge.used { background: #e2e8f0; color: #334155; }
+    .status-badge.dark-ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .status-badge.dark-warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    /* Admin Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-card {
+      background: rgba(9, 14, 42, 0.72);
+      border: 1px solid rgba(244, 208, 111, 0.25);
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+    }
+    .kpi-num {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .admin-subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .admin-subtabs::-webkit-scrollbar { display: none; }
+    .subtab-btn {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: linear-gradient(90deg, var(--gold-light), var(--gold-mid));
+      color: #14122d;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .bar-row {
+      margin-bottom: 9px;
+    }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .bar-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--gold-mid));
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+    th {
+      background: rgba(8, 12, 36, 0.9);
+      color: var(--gold-light);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+    .station-admin-item {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(9, 14, 42, 0.6);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 520px) {
+      .station-admin-item {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+    }
+    .mini-qr {
+      background: #fff;
+      padding: 7px;
+      border-radius: 10px;
+      display: inline-flex;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .station-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Schedule list */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-time {
+      color: var(--gold-light);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(8, 13, 40, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(244, 208, 111, 0.28);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active {
+      color: var(--gold-light);
+      background: rgba(230, 186, 76, 0.16);
+      font-weight: 600;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 22, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #101742;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 28px);
+      max-width: 460px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #fff;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.2s ease;
+    }
+    .toast.success { background: #065f46; border-color: #34d399; }
+    .toast.error { background: #881337; border-color: #fb7185; }
+    .toast.warn { background: #78350f; border-color: #fbbf24; }
+
+    /* Loading overlay */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(6, 10, 32, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+    .loader-overlay.show { display: flex; }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(244, 208, 111, 0.22);
+      border-top-color: var(--gold-light);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 75;
+    }
+
+    /* Printable QR Poster Area */
+    #print-area { display: none; }
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .bg-ribbon, .app-shell, .bottom-nav, .modal-backdrop, .toast-wrap, .loader-overlay, #confetti-canvas {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+      .poster-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 10px;
+      }
+      .poster-card {
+        border: 3px solid #101944;
+        border-radius: 16px;
+        padding: 18px 14px;
+        text-align: center;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        background: #fff;
+        color: #101944;
+      }
+      .poster-card.single-mode {
+        grid-column: 1 / -1;
+        max-width: 520px;
+        margin: 24px auto;
+        padding: 28px 24px;
+      }
+      .poster-head {
+        background: #101944;
+        color: #fae49f;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .poster-base {
+        display: inline-block;
+        background: #fce7f3;
+        color: #9d174d;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .poster-name {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 4px 0 4px;
+        color: #0f172a;
+      }
+      .poster-time {
+        font-size: 12px;
+        color: #475569;
+        margin-bottom: 12px;
+      }
+      .poster-qr {
+        display: inline-flex;
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        margin-bottom: 10px;
+      }
+      .poster-code {
+        font-size: 13px;
+        font-weight: 700;
+        color: #101944;
+        background: #fef9c3;
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 8px;
+        border: 1px solid #eab308;
+      }
+      .poster-foot {
+        font-size: 11px;
+        color: #475569;
+        margin-top: 8px;
+      }
+    }
+
+    .file-upload-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(244, 208, 111, 0.35);
+      background: rgba(8, 13, 40, 0.55);
+    }
+    .file-upload-box input[type="file"] {
+      width: 100%;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .file-preview-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #a7f3d0;
+      display: none;
+      word-break: break-all;
+    }
+    .file-preview-note.show { display: block; }
+    .swal2-popup {
+      font-family: 'Prompt', 'Sarabun', system-ui, sans-serif !important;
+      border-radius: 18px !important;
+      border: 1px solid rgba(244, 208, 111, 0.45) !important;
+    }
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="bg-ribbon"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <div class="loader-overlay" id="loader"><div class="spinner"></div></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Brand Header -->
+    <header class="brand-header">
+      <div class="brand-pill">✨ ระบบสะสมแสตมป์ QR ออนไลน์</div>
+      <p class="brand-sub" id="hdr-subtitle">มหาวิทยาลัยมหาจุฬาลงกรณราชวิทยาลัย วิทยาเขตขอนแก่น</p>
+      <h1 class="brand-title" id="hdr-title">OPEN HOUSE 2026</h1>
+      <div class="brand-date" id="hdr-date">📅 วันพฤหัสบดีที่ 24 ธันวาคม 2569</div>
+    </header>
+
+    <!-- Pending QR alert when opened from ?station=... -->
+    <div class="pending-qr-alert" id="pending-qr-alert"></div>
+    <!-- Notice shown only when opened inside LINE in-app browser -->
+    <div class="pending-qr-alert" id="line-browser-alert"></div>
+
+    <!-- VIEW 1: Register / Resume -->
+    <section class="view active" id="view-register">
+      <div class="card">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn active" id="seg-new" onclick="setAuthTab('new')">ลงทะเบียน</button>
+          <button type="button" class="seg-btn" id="seg-resume" onclick="setAuthTab('resume')">เข้าสู่ระบบ</button>
+        </div>
+
+        <form id="form-register" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label class="field-label">สถานะผู้เข้าร่วม * (เลือกการ์ตูนอวตาร์ของคุณ)</label>
+            <input type="hidden" id="reg-role" value="student" />
+            <div class="role-picker">
+              <button type="button" class="role-option selected" id="role-btn-student" onclick="selectRole('student')">
+                <span class="role-check">✓</span>
+                <div class="role-av-wrap" id="preview-av-student"></div>
+                <span class="role-title">นักเรียน</span>
+              </button>
+              <button type="button" class="role-option" id="role-btn-teacher" onclick="selectRole('teacher')">
+                <span class="role-check">✓</span>
+                <div class="role-av-wrap" id="preview-av-teacher"></div>
+                <span class="role-title">คุณครู</span>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="reg-name">ชื่อ - นามสกุล *</label>
+            <input type="text" id="reg-name" placeholder="เช่น นายธนกฤต ใจดี" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="reg-phone">เบอร์โทรศัพท์ * (ใช้เข้าสู่ระบบ/บันทึกแสตมป์สำรอง)</label>
+            <input type="tel" id="reg-phone" placeholder="08xxxxxxxx" inputmode="tel" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="reg-school">โรงเรียน / สถานศึกษา (ไม่บังคับ)</label>
+            <input type="text" id="reg-school" placeholder="เช่น โรงเรียนขอนแก่นวิทยายน" />
+          </div>
+          <button type="submit" class="btn btn-gold btn-block">ลงทะเบียนและเปิดบัตรสะสมแสตมป์</button>
+          <p class="dim text-center mt-2">
+            หากเคยลงทะเบียนด้วยเบอร์นี้แล้ว ระบบจะเข้าสู่ระบบและเปิดบัตรเดิมให้ทันที
+          </p>
+        </form>
+
+        <form id="form-resume" style="display:none;" onsubmit="handleResume(event)">
+          <div class="form-group">
+            <label class="field-label" for="resume-phone">เบอร์โทรศัพท์ที่ลงทะเบียนไว้ *</label>
+            <input type="tel" id="resume-phone" placeholder="08xxxxxxxx" inputmode="tel" required />
+          </div>
+          <button type="submit" class="btn btn-pink btn-block">เข้าสู่ระบบ / เปิดบัตรของฉัน</button>
+          <p class="dim text-center mt-2">กรอกเบอร์โทรเดิมเพื่อดึงอวตาร์และแสตมป์ที่สะสมไว้กลับมาใช้งานต่อ</p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📌 กติกาการสะสมแสตมป์</h2>
+        <div class="timeline-item">
+          <div class="timeline-time">ขั้นที่ 1</div>
+          <div>ลงทะเบียนหรือเข้าสู่ระบบ เลือกสถานะ <b>คุณครู</b> หรือ <b>นักเรียน</b> รับอวตาร์และรหัส <b>MCU-XXXX</b></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">ขั้นที่ 2</div>
+          <div><b>สแกนฐานไหนก่อนก็ได้</b> ไม่ต้องล็อคลำดับ — แต่ต้องเก็บให้ครบ <b>ทุกฐานที่มี</b> เพื่อรับแต้มแสตมป์ครบ</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">ขั้นที่ 3</div>
+          <div>เมื่อครบทุกฐาน <b>หินในหน้าแลกของจะแตกกลายเป็นกระเป๋าน่ารัก!</b> นำคูปอง QR ไปแลกของที่ระลึกที่โต๊ะลงทะเบียน</div>
+        </div>
+      </div>
+
+      <div class="text-center mt-2">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('admin')">🔐 สำหรับเจ้าหน้าที่ / แอดมิน</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Stamp Passport -->
+    <section class="view" id="view-passport">
+      <div class="id-card" id="passport-id-card">
+        <div class="id-left">
+          <div class="avatar-circle" id="p-avatar"></div>
+          <div style="min-width:0;">
+            <p class="id-card-name" id="p-name">-</p>
+            <p class="id-card-school" id="p-school">-</p>
+            <span class="role-tag student" id="p-role-tag">นักเรียน</span>
+          </div>
+        </div>
+        <div class="id-chip">
+          <div class="id-chip-code" id="p-id">MCU-0000</div>
+          <div style="font-size:10.5px; color:#64748b; margin-top:3px;">
+            <a href="javascript:void(0)" onclick="logoutParticipant()" style="color:#be185d; text-decoration:none; font-weight:600;">ออกจากระบบ</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label" id="prog-label">ความคืบหน้าการสะสมครบทุกฐาน</span>
+          <span class="progress-val" id="prog-val">0 / 11 ฐาน</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="prog-fill"></div>
+        </div>
+        <div class="heart-progress" id="heart-progress"></div>
+        <div class="flex-between mt-2">
+          <span class="dim" id="total-stamps-label">สแกนฐานไหนก่อนก็ได้ • ต้องครบทุกฐาน</span>
+          <span id="redeem-chip-inline"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between mb-2">
+          <h2 class="card-title" style="margin:0;">🎟️ บัตรสะสมแสตมป์</h2>
+          <button type="button" class="btn btn-gold btn-sm" onclick="switchView('scan')">📷 สแกน QR</button>
+        </div>
+        <div id="stamp-groups-container"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Scan QR -->
+    <section class="view" id="view-scan">
+      <div class="card">
+        <h2 class="card-title">📷 สแกน QR Code ประจำฐาน/บูท</h2>
+        <p class="muted mb-2" style="margin-top:0;">
+          ส่องกล้องไปที่ป้าย QR Code ของแต่ละบูท หรือสามารถใช้<b>กล้องมือถือ / แอป LINE</b> สแกนป้าย QR ได้โดยตรงเช่นกัน
+        </p>
+
+        <div class="scanner-box">
+          <div id="qr-reader"></div>
+          <div class="scanner-placeholder" id="scanner-placeholder">
+            <div style="font-size:36px; margin-bottom:6px;">📲</div>
+            <div>กดปุ่ม <b>“เปิดกล้องสแกน qr code”</b> ด้านล่าง<br />เพื่อเริ่มสแกนแสตมป์ประจำบูท</div>
+          </div>
+        </div>
+
+        <div class="scanner-actions">
+          <button type="button" class="btn btn-gold" id="btn-start-scan" onclick="startCameraScanner()">เปิดกล้องสแกน qr code</button>
+          <button type="button" class="btn btn-ghost" id="btn-stop-scan" onclick="stopCameraScanner()" style="display:none;">ปิดกล้อง</button>
+          <button type="button" class="btn btn-pink" id="btn-qr-photo" onclick="document.getElementById('qr-file-input').click()">📸 ถ่ายรูป / เลือกรูป QR</button>
+          <input type="file" id="qr-file-input" accept="image/*" capture="environment" style="display:none;" onchange="handleQrImageFile(event)" />
+        </div>
+        <div id="qr-file-reader" style="display:none;"></div>
+        <p class="dim mt-2 text-center" id="scanner-error-msg" style="color:#fda4af; display:none; line-height:1.55;"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📱 บันทึกแสตมป์ด้วยเบอร์โทร (กรณีกล้องใช้ไม่ได้)</h2>
+        <p class="muted" style="margin-top:0;">
+          กรอกเบอร์โทรศัพท์ที่ลงทะเบียนไว้ แล้วเลือกฐาน/บูทที่อยู่ตรงหน้าเพื่อบันทึกแสตมป์ได้ทันที (เริ่มฐานไหนก่อนก็ได้)
+        </p>
+        <form onsubmit="handlePhoneStamp(event)">
+          <div class="form-group">
+            <label class="field-label" for="manual-phone">เบอร์โทรศัพท์ที่ลงทะเบียน *</label>
+            <input type="tel" id="manual-phone" placeholder="08xxxxxxxx" inputmode="tel" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="manual-station-select">เลือกฐาน/บูท *</label>
+            <select id="manual-station-select" required></select>
+          </div>
+          <div class="form-group" id="manual-token-wrap">
+            <label class="field-label" for="manual-token">รหัสยืนยัน (Token บนป้ายบูท)</label>
+            <input type="text" id="manual-token" placeholder="เช่น G1A9" />
+          </div>
+          <button type="submit" class="btn btn-pink btn-block">บันทึกแสตมป์ด้วยเบอร์โทร</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Souvenir Coupon -->
+    <section class="view" id="view-reward">
+      <div class="card">
+        <h2 class="card-title">🎁 คูปองแลกของที่ระลึก</h2>
+        <div id="coupon-container"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Staff & Admin Console -->
+    <section class="view" id="view-admin">
+      <!-- Login Panel -->
+      <div class="card" id="admin-login-card">
+        <h2 class="card-title">🔐 เข้าสู่ระบบเจ้าหน้าที่ / แอดมิน</h2>
+        <p class="muted" style="margin-top:0;">
+          กรอกรหัส PIN เพื่อตรวจสอบสถิติ ยืนยันการแลกของที่ระลึก หรือจัดการฐาน/พิมพ์ป้าย QR Code
+        </p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label class="field-label" for="admin-pin-input">รหัส PIN</label>
+            <input type="password" id="admin-pin-input" placeholder="กรอกรหัส PIN" inputmode="numeric" required />
+          </div>
+          <button type="submit" class="btn btn-gold btn-block">เข้าสู่ระบบ</button>
+        </form>
+      </div>
+
+      <!-- Authenticated Console -->
+      <div id="admin-console" style="display:none;">
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <div style="font-size:15px; font-weight:700; color:var(--gold-light);" id="admin-role-title">แผงควบคุมเจ้าหน้าที่</div>
+              <div class="dim">ข้อมูลอัปเดตล่าสุดจากระบบ</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="refreshAdminDashboard()">🔄 รีเฟรช</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="adminLogout()">ออกจากระบบ</button>
+            </div>
+          </div>
+
+          <div class="admin-subtabs mt-3">
+            <button type="button" class="subtab-btn active" data-atab="overview" onclick="setAdminTab('overview')">📊 สถิติภาพรวม</button>
+            <button type="button" class="subtab-btn" data-atab="redeem" onclick="setAdminTab('redeem')">🎁 ยืนยันแลกของ</button>
+            <button type="button" class="subtab-btn" data-atab="stations" onclick="setAdminTab('stations')" id="atab-btn-stations">🏷️ ฐาน/บูท & QR</button>
+            <button type="button" class="subtab-btn" data-atab="settings" onclick="setAdminTab('settings')" id="atab-btn-settings">⚙️ ตั้งค่าระบบ</button>
+          </div>
+
+          <!-- Subtab: Overview -->
+          <div class="admin-pane" id="apane-overview">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-num" id="kpi-users">0</div>
+                <div class="kpi-label">ผู้ลงทะเบียน</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-num" id="kpi-stamps">0</div>
+                <div class="kpi-label">สแกนสะสมรวม</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-num" id="kpi-eligible">0</div>
+                <div class="kpi-label">ครบเกณฑ์รับของ</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-num" id="kpi-redeemed">0</div>
+                <div class="kpi-label">แลกของแล้ว</div>
+              </div>
+            </div>
+
+            <h3 class="card-title" style="font-size:14px;">จำนวนการสแกนแยกตามฐาน/บูท</h3>
+            <div id="admin-bars"></div>
+
+            <div class="flex-between mt-3 mb-2">
+              <h3 class="card-title" style="font-size:14px; margin:0;">รายชื่อผู้เข้าร่วม</h3>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="exportParticipantsCsv()">⬇️ ส่งออก CSV</button>
+            </div>
+            <div class="form-group">
+              <input type="text" id="admin-search" placeholder="ค้นหาด้วยชื่อ, รหัส MCU-XXXX, โรงเรียน หรือเบอร์โทร..." oninput="renderAdminParticipants()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>รหัส</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>สถานะ</th>
+                    <th>โรงเรียน</th>
+                    <th>ฐานหลัก</th>
+                    <th>บูทรวม</th>
+                    <th>สถานะของที่ระลึก</th>
+                    <th>ไฟล์แนบ</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="admin-participants-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Subtab: Redeem Desk -->
+          <div class="admin-pane" id="apane-redeem" style="display:none;">
+            <p class="muted" style="margin-top:0;">
+              กรอกรหัสประจำตัวผู้เข้าร่วม (เช่น <b>MCU-1001</b>) หรือเปิดจาก QR คูปอง เพื่อตรวจสอบสิทธิ์และยืนยันมอบของที่ระลึก
+            </p>
+            <form onsubmit="handleLookupParticipant(event)" class="mb-3">
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="staff-lookup-id" placeholder="เช่น MCU-1001" required />
+                <button type="submit" class="btn btn-gold" style="flex-shrink:0;">ตรวจสอบ</button>
+              </div>
+            </form>
+            <div id="staff-redeem-result"></div>
+          </div>
+
+          <!-- Subtab: Stations & QR Posters -->
+          <div class="admin-pane" id="apane-stations" style="display:none;">
+            <div class="flex-between mb-3">
+              <div class="muted">จัดการชื่อสาขาทั้ง 8 บูธ แก้รหัส Token และพิมพ์ป้าย QR Code</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="openStationModal()">+ เพิ่มฐาน/บูท</button>
+                <button type="button" class="btn btn-pink btn-sm" onclick="printAllPosters()">🖨️ พิมพ์ป้าย QR ทั้งหมด</button>
+              </div>
+            </div>
+            <div class="mb-3" id="webapp-url-warning" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.45); font-size:12.5px; color:#fde68a;">
+              ⚠️ ยังไม่ได้ระบุ <b>Web App URL</b> ในหน้าตั้งค่าระบบ กรุณาวางลิงก์จริงหลัง Deploy เพื่อให้ป้าย QR เปิดเข้าหน้าเว็บออนไลน์ได้ทันที
+            </div>
+            <div id="admin-stations-list"></div>
+          </div>
+
+          <!-- Subtab: Settings -->
+          <div class="admin-pane" id="apane-settings" style="display:none;">
+            <form id="form-settings" onsubmit="handleSaveSettings(event)">
+              <div class="form-group">
+                <label class="field-label" for="set-webapp-url">Web App URL (สำคัญ! ลิงก์ .../exec สำหรับฝังใน QR Code)</label>
+                <input type="url" id="set-webapp-url" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+              </div>
+              <div class="form-row stack-sm">
+                <div class="form-group">
+                  <label class="field-label" for="set-title">ชื่องาน</label>
+                  <input type="text" id="set-title" required />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="set-date">วันที่จัดงาน</label>
+                  <input type="text" id="set-date" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="set-subtitle">หน่วยงาน / วิทยาเขต</label>
+                <input type="text" id="set-subtitle" required />
+              </div>
+              <div class="form-row stack-sm">
+                <div class="form-group">
+                  <label class="field-label" for="set-rule">เงื่อนไขแลกของที่ระลึก</label>
+                  <select id="set-rule">
+                    <option value="all">ต้องสแกนครบทุกฐาน/บูทที่เปิดใช้งาน</option>
+                    <option value="bases">นับตามฐานหลัก (ฐาน 1, ฐาน 2, ฐาน 3)</option>
+                    <option value="stations">นับจำนวนบูทที่ไม่ซ้ำตามขั้นต่ำ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="set-req">จำนวนขั้นต่ำที่ต้องสะสม</label>
+                  <input type="number" id="set-req" min="1" max="20" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="set-req-token" style="width:auto;" />
+                  บังคับตรวจสอบ Token จาก QR Code (ป้องกันการเดารหัสฐานเอง)
+                </label>
+              </div>
+              <hr style="border:none; border-top:1px solid rgba(255,255,255,0.12); margin:14px 0;" />
+              <div class="form-group">
+                <label class="field-label" for="set-cur-url">ลิงก์ข้อมูลหลักสูตร (QR 2 บนบัตรประจำตัว — ถ้ามี)</label>
+                <input type="url" id="set-cur-url" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="set-mini-url">ลิงก์จองห้อง Mini Class (ถ้ามี)</label>
+                <input type="url" id="set-mini-url" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="set-eval-url">ลิงก์แบบประเมินรับเกียรติบัตร (ฐานที่ 5 / QR 3 — ถ้ามี)</label>
+                <input type="url" id="set-eval-url" placeholder="https://..." />
+              </div>
+              <hr style="border:none; border-top:1px solid rgba(255,255,255,0.12); margin:14px 0;" />
+              <div class="form-row stack-sm">
+                <div class="form-group">
+                  <label class="field-label" for="set-staff-pin">รหัส PIN เจ้าหน้าที่ (Staff)</label>
+                  <input type="text" id="set-staff-pin" placeholder="กรอกรหัส PIN" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="set-admin-pin">รหัส PIN ผู้ดูแลระบบ (Admin)</label>
+                  <input type="text" id="set-admin-pin" placeholder="กรอกรหัส PIN" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-block">💾 บันทึกการตั้งค่า</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" id="nav-passport" onclick="switchView('passport')">
+        <span class="ico">🎟️</span><span>บัตรแสตมป์</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-scan" onclick="switchView('scan')">
+        <span class="ico">📷</span><span>สแกน QR</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-reward" onclick="switchView('reward')">
+        <span class="ico">🎁</span><span>แลกของ</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-admin" onclick="switchView('admin')">
+        <span class="ico">⚙️</span><span>เจ้าหน้าที่</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Station Editor -->
+  <div class="modal-backdrop" id="modal-station">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;" id="modal-station-title">เพิ่ม / แก้ไขฐานหรือบูท</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-station')">✕</button>
+      </div>
+      <form onsubmit="handleSaveStation(event)">
+        <div class="form-group">
+          <label class="field-label" for="st-code">รหัสฐาน (A-Z, 0-9, -, _) *</label>
+          <input type="text" id="st-code" placeholder="เช่น B2-M01" required />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="st-group">กลุ่มฐาน *</label>
+          <select id="st-group" onchange="toggleOtherGroupInput()" required>
+            <option value="BASE1">ฐานที่ ๑ เกม "สาขาไหนใช่เรา"</option>
+            <option value="BASE2">ฐานที่ ๒ อนาคตเลือกได้ "ช้อปที่นี่"</option>
+            <option value="BASE3">ฐานที่ ๓ Mini Class : ทดลองเรียน ก่อนเลือกเรียน</option>
+            <option value="BASE4">ฐานที่ ๔ อนาคตไม่ต้องเดา รุ่นพี่...เล่าให้ฟัง</option>
+            <option value="BASE5">ฐานที่ ๕ ก้าวแรกสู่ มจร เริ่มวันนี้</option>
+            <option value="OTHER">อื่น ๆ โปรดระบุ</option>
+          </select>
+        </div>
+        <div class="form-group" id="st-group-other-wrap" style="display:none;">
+          <label class="field-label" for="st-group-other">โปรดระบุกลุ่มฐาน / ชื่อฐานเพิ่มเติม *</label>
+          <input type="text" id="st-group-other" placeholder="พิมพ์ชื่อฐานหรือกิจกรรมเพิ่มเติม..." />
+        </div>
+        <div class="form-row stack-sm">
+          <div class="form-group">
+            <label class="field-label" for="st-time">ช่วงเวลา</label>
+            <input type="text" id="st-time" placeholder="09.20–10.20 น." />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="st-order">ลำดับการแสดงผล</label>
+            <input type="number" id="st-order" value="1" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="st-owner">ผู้รับผิดชอบ</label>
+          <input type="text" id="st-owner" placeholder="เช่น อาจารย์ประจำหลักสูตร" />
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="st-desc">คำอธิบายสั้น</label>
+          <input type="text" id="st-desc" placeholder="รายละเอียดกิจกรรมที่บูท" />
+        </div>
+        <div class="form-row stack-sm">
+          <div class="form-group">
+            <label class="field-label" for="st-token">รหัส Token (สำหรับ QR)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="st-token" placeholder="เช่น M1K4" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="regenTokenField()" title="สุ่มใหม่">🎲</button>
+            </div>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+              <input type="checkbox" id="st-active" checked style="width:auto;" />
+              เปิดรับสแกน
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button type="submit" class="btn btn-gold" style="flex:1;">บันทึก</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-station')">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Event Schedule -->
+  <div class="modal-backdrop" id="modal-schedule">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="card-title" style="margin:0;">📅 กำหนดการ Open House 2026</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-schedule')">✕</button>
+      </div>
+      <div class="timeline-item"><div class="timeline-time">08.30–09.00 น.</div><div>ลงทะเบียน (สำนักวิชาการ)</div></div>
+      <div class="timeline-item"><div class="timeline-time">09.00–09.20 น.</div><div><b>พิธีเปิด</b> — ผู้บริหารกล่าวต้อนรับ ชมวีดิทัศน์แนะนำวิทยาเขต</div></div>
+      <div class="timeline-item"><div class="timeline-time">09.20–10.20 น.</div><div><b>ฐานที่ 1</b> เกม “สาขาไหนใช่เรา” (สแกน QR)<br /><b>ฐานที่ 2</b> อนาคตเลือกได้ ช้อปที่นี่ — 8 บูธหลักสูตร + จอง Mini Class (สแกน QR)</div></div>
+      <div class="timeline-item"><div class="timeline-time">10.20–10.35 น.</div><div>เดินไปห้องเรียน อาคารบัณฑิต</div></div>
+      <div class="timeline-item"><div class="timeline-time">10.35–11.50 น.</div><div><b>ฐานที่ 3</b> Mini Class ทดลองเรียน 2 รอบ (10.35–11.05 น. และ 11.20–11.50 น.) พักว่าง 11.05–11.20 น. (สแกน QR)</div></div>
+      <div class="timeline-item"><div class="timeline-time">11.50–12.40 น.</div><div><b>พักรับประทานอาหารกลางวัน</b> — นำแสตมป์ครบอย่างน้อย 3 ฐานแลกของที่ระลึกที่โต๊ะลงทะเบียน</div></div>
+      <div class="timeline-item"><div class="timeline-time">12.40–13.20 น.</div><div><b>ฐานที่ 4</b> เสวนาศิษย์เก่า “เรียน มจร จบไปทำอะไร”</div></div>
+      <div class="timeline-item"><div class="timeline-time">13.20–14.00 น.</div><div><b>ฐานที่ 5</b> ก้าวแรกสู่ มจร เริ่มวันนี้ — สมัครเรียนออนไลน์ & แบบประเมินรับเกียรติบัตร</div></div>
+      <div class="timeline-item"><div class="timeline-time">14.00 น.</div><div>เดินทางกลับโดยสวัสดิภาพ</div></div>
+    </div>
+  </div>
+
+  <!-- Print Area for QR Posters -->
+  <div id="print-area">
+    <div class="poster-grid" id="poster-grid"></div>
+  </div>
+
+  <!-- GAS Template injection (safely parsed even when opened locally as plain HTML) -->
+  <script id="gas-init-data" type="application/json"><?!= INITIAL_DATA_JSON ?></script>
+
+  <script>
+    /* ============================================================
+     *  App Configuration & Dual Backend (GAS online / Local Demo)
+     * ============================================================ */
+    const LS_KEYS = {
+      PARTICIPANT_ID: 'mcu_oh26_pid_v2',
+      ADMIN_PIN: 'mcu_oh26_admin_pin',
+      DEMO_DB: 'mcu_oh26_demo_db_v2',
+    };
+
+    const BASE_META = {
+      BASE1: { label: 'ฐานที่ ๑ เกม "สาขาไหนใช่เรา"', time: '09.20–10.20 น.' },
+      BASE2: { label: 'ฐานที่ ๒ อนาคตเลือกได้ "ช้อปที่นี่"', time: '09.20–10.20 น.' },
+      BASE3: { label: 'ฐานที่ ๓ Mini Class : ทดลองเรียน ก่อนเลือกเรียน', time: '10.35–11.50 น.' },
+      BASE4: { label: 'ฐานที่ ๔ อนาคตไม่ต้องเดา รุ่นพี่...เล่าให้ฟัง', time: '12.40–13.20 น.' },
+      BASE5: { label: 'ฐานที่ ๕ ก้าวแรกสู่ มจร เริ่มวันนี้', time: '13.20–14.00 น.' },
+      OTHER: { label: 'อื่น ๆ', time: '' },
+    };
+
+    const isGasEnv = (typeof google !== 'undefined' && google.script && google.script.run);
+    let initData = {
+      mode: isGasEnv ? 'gas' : 'demo',
+      initialStation: '',
+      initialToken: '',
+      initialRedeem: '',
+      webAppUrl: '',
+      settings: null,
+    };
+
+    try {
+      const raw = document.getElementById('gas-init-data').textContent.trim();
+      if (raw && raw.charAt(0) === '{') {
+        initData = Object.assign(initData, JSON.parse(raw));
+      }
+    } catch (e) {
+      // Opened directly outside GAS -> parse URL query string for demo mode
+    }
+
+    if (!isGasEnv) {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('station')) initData.initialStation = qs.get('station').trim().toUpperCase();
+      if (qs.get('token')) initData.initialToken = qs.get('token').trim().toUpperCase();
+      if (qs.get('redeem')) initData.initialRedeem = qs.get('redeem').trim().toUpperCase();
+    }
+
+    /* ============================================================
+     *  Google Apps Script URL & URLSearchParams Client (No JSON body)
+     * ============================================================ */
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwaz67UuIUYeg3Y896Xhf_6ZRESHPYpbYW7UsjHQuYlfjgI5AZLFI_R9LsUFbhF_ms/exec';
+    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    function normRole(role) {
+      const r = String(role || '').trim().toLowerCase();
+      return r === 'teacher' || r === 'คุณครู' || r === 'ครู' ? 'teacher' : 'student';
+    }
+    function roleLabel(role) {
+      return normRole(role) === 'teacher' ? 'คุณครู' : 'นักเรียน';
+    }
+
+    /**
+     * แปลงไฟล์เป็นสตริง Base64 ในเบราว์เซอร์ พร้อมชื่อไฟล์และประเภท MIME
+     */
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.size > MAX_UPLOAD_BYTES) {
+          return reject(new Error('ขนาดไฟล์ต้องไม่เกิน 5 MB'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          const pureBase64 = commaIdx >= 0 ? dataUrl.substring(commaIdx + 1) : dataUrl;
+          resolve({
+            fileBase64: pureBase64,
+            fileName: file.name || ('upload_' + Date.now()),
+            mimeType: file.type || 'application/octet-stream',
+          });
+        };
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์ที่เลือกได้'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function previewSelectedFile(inputId, noteId) {
+      const input = document.getElementById(inputId);
+      const note = document.getElementById(noteId);
+      if (!input || !note) return;
+      const file = input.files && input.files[0];
+      if (!file) {
+        note.textContent = '';
+        note.classList.remove('show');
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        note.style.color = '#fda4af';
+        note.textContent = `⚠ ไฟล์ "${file.name}" มีขนาดใหญ่เกิน 5 MB กรุณาเลือกไฟล์ใหม่`;
+        note.classList.add('show');
+        input.value = '';
+        return;
+      }
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      note.style.color = '#a7f3d0';
+      note.textContent = `✓ พร้อมส่งไฟล์: ${file.name} (${kb} KB • ${file.type || 'unknown'})`;
+      note.classList.add('show');
+    }
+
+    /* ---------------- SweetAlert2 Helpers ---------------- */
+    function showSavingAlert(title, text) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          title: title || 'กำลังบันทึกข้อมูล...',
+          text: text || 'กรุณารอสักครู่ ระบบกำลังเชื่อมต่อไปยัง Google Sheet',
+          background: '#101742',
+          color: '#f8fafc',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton: false,
+          didOpen: () => Swal.showLoading(),
+        });
+      } else {
+        setLoading(true);
+      }
+    }
+
+    function closeSavingAlert() {
+      if (typeof Swal !== 'undefined' && Swal.isVisible() && Swal.isLoading()) {
+        Swal.close();
+      }
+      setLoading(false);
+    }
+
+    function showSuccessAlert(title, text) {
+      if (typeof Swal !== 'undefined') {
+        return Swal.fire({
+          icon: 'success',
+          title: title || 'บันทึกสำเร็จ!',
+          text: text || '',
+          background: '#101742',
+          color: '#f8fafc',
+          confirmButtonColor: '#e6ba4c',
+          confirmButtonText: 'ตกลง',
+        });
+      }
+      toast(text || title, 'success');
+    }
+
+    function showWarnAlert(title, text) {
+      if (typeof Swal !== 'undefined') {
+        return Swal.fire({
+          icon: 'warning',
+          title: title || 'แจ้งเตือน',
+          text: text || '',
+          background: '#101742',
+          color: '#f8fafc',
+          confirmButtonColor: '#ec4899',
+          confirmButtonText: 'ตกลง',
+        });
+      }
+      toast(text || title, 'warn');
+    }
+
+    function showErrorAlert(title, text) {
+      if (typeof Swal !== 'undefined') {
+        return Swal.fire({
+          icon: 'error',
+          title: title || 'เกิดข้อผิดพลาด',
+          text: text || 'ไม่สามารถเชื่อมต่อกับ Google Sheet ได้',
+          background: '#101742',
+          color: '#f8fafc',
+          confirmButtonColor: '#f43f5e',
+          confirmButtonText: 'ปิด',
+        });
+      }
+      toast(text || title, 'error');
+    }
+
+    /**
+     * แปลงพารามิเตอร์ทั้งหมดเป็น URLSearchParams (ไม่ใช้ FormData และไม่ส่ง JSON Body)
+     */
+    function buildSearchParams(fnName, args) {
+      const params = new URLSearchParams();
+      params.append('action', fnName);
+
+      const addObj = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        Object.keys(obj).forEach((k) => {
+          const val = obj[k];
+          if (val !== undefined && val !== null) {
+            params.append(k, String(val));
+          }
+        });
+      };
+
+      if (fnName === 'getBootstrapData') {
+        // action only
+      } else if (fnName === 'registerParticipant' || fnName === 'collectStamp' || fnName === 'collectStampByPhone' || fnName === 'redeemSouvenir') {
+        addObj(args[0]);
+      } else if (fnName === 'getParticipantState' || fnName === 'resetParticipantRedeem') {
+        if (fnName === 'getParticipantState') {
+          params.append('participantId', String(args[0] || ''));
+        } else {
+          params.append('pin', String(args[0] || ''));
+          params.append('participantId', String(args[1] || ''));
+        }
+      } else if (fnName === 'resumeByPhone') {
+        params.append('phone', String(args[0] || ''));
+      } else if (fnName === 'staffLogin' || fnName === 'getAdminDashboard') {
+        params.append('pin', String(args[0] || ''));
+      } else if (fnName === 'getParticipantForStaff') {
+        params.append('pin', String(args[0] || ''));
+        params.append('participantId', String(args[1] || ''));
+      } else if (fnName === 'saveStation' || fnName === 'saveSettings') {
+        params.append('pin', String(args[0] || ''));
+        addObj(args[1]);
+      } else if (fnName === 'deleteStation') {
+        params.append('pin', String(args[0] || ''));
+        params.append('code', String(args[1] || ''));
+      }
+      return params;
+    }
+
+    /**
+     * ส่งข้อมูลไปยัง Google Apps Script ด้วย URLSearchParams (application/x-www-form-urlencoded)
+     */
+    async function callApi(fnName, ...args) {
+      if (isGasEnv) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ')))
+            [fnName](...args);
+        });
+      }
+
+      // ส่งคำขอ API ไปยัง Google Apps Script เท่านั้น (ไม่ใช้ URL หน้าเว็บ GitHub Pages/Netlify ของ QR Code)
+      const targetUrl = GAS_WEB_APP_URL;
+      const bodyParams = buildSearchParams(fnName, args);
+
+      // ไม่กำหนด Content-Type: application/json เพื่อให้เบราว์เซอร์ส่งเป็น application/x-www-form-urlencoded อัตโนมัติ
+      const response = await fetch(targetUrl, {
+        method: 'POST',
+        body: bodyParams,
+        redirect: 'follow',
+      });
+
+      const rawText = await response.text();
+      if (!response.ok) {
+        throw new Error(`เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ${response.status})`);
+      }
+      try {
+        return JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('กรุณานำโค้ด code.gs ล่าสุดไปวางใน Google Apps Script และ Deploy เป็น New Version (Who has access: Anyone)');
+      }
+    }
+
+    /* ============================================================
+     *  State & Utilities
+     * ============================================================ */
+    let appState = {
+      participant: null,
+      stamps: [],
+      stations: [],
+      progress: null,
+      settings: {
+        eventTitle: 'Open House 2026',
+        eventSubtitle: 'มหาวิทยาลัยมหาจุฬาลงกรณราชวิทยาลัย วิทยาเขตขอนแก่น',
+        eventDate: 'วันพฤหัสบดีที่ 24 ธันวาคม 2569',
+        rewardRuleMode: 'all',
+        requiredCount: 11,
+        requireToken: true,
+        webAppUrl: GAS_WEB_APP_URL,
+      },
+      pendingScan: null, // { stationCode, token }
+      adminPin: null,
+      adminRole: null,
+      adminData: null,
+      html5Qr: null,
+      scanning: false,
+      activeView: 'register',
+      bagCrackedPlayed: false,
+    };
+
+    /* ============================================================
+     *  Cute Cartoon SVG Generators (Avatars & Rock-to-Bag)
+     * ============================================================ */
+    function getAvatarSvg(role) {
+      if (normRole(role) === 'teacher') {
+        // Cute gender-neutral mascot cartoon: Teacher (mochi/chibi style)
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="การ์ตูนน่ารักคุณครู">
+            <rect width="100" height="100" fill="#dbeafe"/>
+            <circle cx="50" cy="50" r="46" fill="#eff6ff"/>
+            <!-- Soft background sparkles -->
+            <path d="M18 22 L19.8 26.2 L24 28 L19.8 29.8 L18 34 L16.2 29.8 L12 28 L16.2 26.2 Z" fill="#f59e0b" opacity="0.85"/>
+            <circle cx="82" cy="24" r="2.8" fill="#60a5fa" opacity="0.85"/>
+            <circle cx="79" cy="34" r="1.6" fill="#f59e0b" opacity="0.75"/>
+            <!-- Tiny cute mini chalkboard peeking right -->
+            <rect x="65" y="47" width="21" height="17" rx="3" fill="#0f766e" stroke="#b45309" stroke-width="2.2"/>
+            <line x1="70" y1="53" x2="81" y2="53" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+            <line x1="70" y1="58" x2="78" y2="58" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+            <!-- Cute stubby body wearing neat navy cardigan -->
+            <path d="M22 98 C22 72, 34 65, 48 65 C62 65, 74 72, 74 98 Z" fill="#1e295d" stroke="#0f172a" stroke-width="2.2"/>
+            <!-- Cream inner shirt V -->
+            <path d="M40 65 L48 79 L56 65 Z" fill="#fffbeb"/>
+            <!-- Tiny gold star lapel pin -->
+            <circle cx="34" cy="77" r="3.4" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+            <!-- Cute little arms (holding pointer stick) -->
+            <ellipse cx="23" cy="76" rx="7" ry="6" fill="#fff7ed" stroke="#0f172a" stroke-width="2"/>
+            <ellipse cx="67" cy="71" rx="7" ry="6" fill="#fff7ed" stroke="#0f172a" stroke-width="2"/>
+            <line x1="69" y1="67" x2="77" y2="56" stroke="#c58f24" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Cute round gender-neutral mascot head (mochi/chibi bunny-ear-free round bean!) -->
+            <ellipse cx="48" cy="44" rx="26" ry="23.5" fill="#fff7ed" stroke="#0f172a" stroke-width="2.4"/>
+            <!-- Little cute leaf/sprout cap or academic mortarboard accent? Tiny neat gold/navy beret cap tilted! -->
+            <path d="M28 26 L48 16 L68 26 L48 34 Z" fill="#1e295d" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M64 25 L67 34" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="67" cy="35" r="2.2" fill="#facc15"/>
+            <!-- Cute round gold glasses -->
+            <g fill="rgba(255,255,255,0.45)" stroke="#d97706" stroke-width="2.2">
+              <circle cx="38" cy="45" r="7.5"/>
+              <circle cx="58" cy="45" r="7.5"/>
+              <path d="M45.5 45 L50.5 45" fill="none"/>
+            </g>
+            <!-- Sparkling kawaii eyes -->
+            <circle cx="38" cy="45.5" r="3.4" fill="#1e293b"/>
+            <circle cx="58" cy="45.5" r="3.4" fill="#1e293b"/>
+            <circle cx="39.3" cy="44.2" r="1.2" fill="#fff"/>
+            <circle cx="59.3" cy="44.2" r="1.2" fill="#fff"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="29.5" cy="52" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.72"/>
+            <ellipse cx="66.5" cy="52" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.72"/>
+            <!-- Warm happy smile -->
+            <path d="M43 54.5 Q48 59 53 54.5" fill="none" stroke="#9a3412" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      // Cute gender-neutral mascot cartoon: Student (cheerful mochi/chibi style)
+      return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="การ์ตูนน่ารักนักเรียน">
+          <rect width="100" height="100" fill="#fce7f3"/>
+          <circle cx="50" cy="50" r="46" fill="#fff1f2"/>
+          <!-- Soft background sparkles -->
+          <path d="M82 22 L83.8 26.2 L88 28 L83.8 29.8 L82 34 L80.2 29.8 L76 28 L80.2 26.2 Z" fill="#ec4899" opacity="0.8"/>
+          <circle cx="19" cy="26" r="2.8" fill="#facc15" opacity="0.9"/>
+          <circle cx="24" cy="36" r="1.6" fill="#38bdf8" opacity="0.85"/>
+          <!-- Cute yellow backpack peeking behind left side -->
+          <rect x="17" y="54" width="16" height="24" rx="7" fill="#fbbf24" stroke="#b45309" stroke-width="2.2"/>
+          <!-- Stubby cute body wearing crisp white & sky student collar -->
+          <path d="M24 98 C24 72, 36 65, 50 65 C64 65, 76 72, 76 98 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+          <!-- Sky-blue/navy unisex student collar -->
+          <path d="M35 66 L50 78 L65 66 L61 63 L50 71 L39 63 Z" fill="#0284c7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Cute tiny gold star badge -->
+          <circle cx="50" cy="83" r="4.2" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+          <!-- Cute little waving paw/hand -->
+          <ellipse cx="26" cy="76" rx="7" ry="6" fill="#fff7ed" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="75" cy="60" rx="7.5" ry="6.5" transform="rotate(-18 75 60)" fill="#fff7ed" stroke="#0f172a" stroke-width="2"/>
+          <!-- Wave motion lines -->
+          <line x1="84" y1="49" x2="88" y2="46" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="85" y1="56" x2="90" y2="55" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Cute round gender-neutral mascot head (mochi/chibi!) -->
+          <ellipse cx="50" cy="44" rx="26.5" ry="23.5" fill="#fff7ed" stroke="#0f172a" stroke-width="2.4"/>
+          <!-- Adorable little sprout leaf on top (universal cheerful student mascot touch!) -->
+          <path d="M50 20 Q50 13 54 11" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="45" cy="14" rx="6" ry="3.4" transform="rotate(-22 45 14)" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>
+          <ellipse cx="56" cy="13" rx="5.5" ry="3.2" transform="rotate(20 56 13)" fill="#86efac" stroke="#15803d" stroke-width="1.6"/>
+          <!-- Big sparkling kawaii eyes -->
+          <circle cx="40" cy="44.5" r="4" fill="#1e293b"/>
+          <circle cx="60" cy="44.5" r="4" fill="#1e293b"/>
+          <circle cx="41.4" cy="43" r="1.4" fill="#fff"/>
+          <circle cx="61.4" cy="43" r="1.4" fill="#fff"/>
+          <!-- Tiny lower eye shimmer -->
+          <circle cx="38.8" cy="46.2" r="0.8" fill="#fff" opacity="0.85"/>
+          <circle cx="58.8" cy="46.2" r="0.8" fill="#fff" opacity="0.85"/>
+          <!-- Rosy cheeks -->
+          <ellipse cx="30.5" cy="51.5" rx="4.8" ry="2.7" fill="#fb7185" opacity="0.68"/>
+          <ellipse cx="69.5" cy="51.5" rx="4.8" ry="2.7" fill="#fb7185" opacity="0.68"/>
+          <!-- Joyful open smile -->
+          <path d="M44 53 Q50 60 56 53 Z" fill="#fb7185"/>
+          <path d="M45 53 Q50 55.6 55 53" fill="#fff"/>
+        </svg>
+      `;
+    }
+
+    function getRockSvg(ratio) {
+      const r = Math.max(0, Math.min(1, ratio || 0));
+      const tremble = r >= 0.65 ? 'rock-tremble' : 'rock-idle';
+      const crackColor = r >= 0.5 ? '#eab308' : '#1e293b';
+      const crack1 = r > 0 ? `<path d="M102 64 L94 86 L106 102 L98 124" fill="none" stroke="${crackColor}" stroke-width="${r >= 0.5 ? 3.4 : 2.6}" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const crack2 = r >= 0.3 ? `<path d="M132 76 L122 96 L133 114" fill="none" stroke="${crackColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const crack3 = r >= 0.55 ? `<path d="M62 96 L84 106 L96 128" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      const crack4 = r >= 0.8 ? `<path d="M106 102 L138 118 L150 132" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+      return `
+        <svg viewBox="0 0 210 196" xmlns="http://www.w3.org/2000/svg" aria-label="กระเป๋าหินรอแตก">
+          <!-- Simple hand-drawn ground line -->
+          <line x1="28" y1="176" x2="182" y2="176" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 5"/>
+          <g class="${tremble}">
+            <!-- Simple sketched tote handle peeking as stone -->
+            <path d="M80 68 C80 28, 130 28, 130 68" fill="none" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
+            <path d="M80 68 C80 28, 130 28, 130 68" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            <!-- Hand-drawn rock silhouette -->
+            <path d="M44 148 L48 92 L74 66 L134 64 L162 94 L166 150 L144 172 L64 172 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- Simple sketch shading lines -->
+            <line x1="56" y1="146" x2="68" y2="162" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="66" y1="148" x2="76" y2="160" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="148" y1="98" x2="156" y2="112" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Progressive cracks -->
+            ${crack1}${crack2}${crack3}${crack4}
+            <!-- Minimal stickman-style face -->
+            ${r >= 0.65
+              ? `<path d="M78 122 L86 126 L78 130" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                 <path d="M132 122 L124 126 L132 130" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`
+              : `<circle cx="82" cy="126" r="2.6" fill="#1e293b"/>
+                 <circle cx="128" cy="126" r="2.6" fill="#1e293b"/>`
+            }
+            <path d="M98 136 Q105 140 112 136" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Simple sketch sparkles when cracking -->
+            ${r >= 0.45 ? `<path class="sparkle-float" d="M174 62 L177 70 L185 73 L177 76 L174 84 L171 76 L163 73 L171 70 Z" fill="#eab308"/>` : ''}
+            ${r >= 0.75 ? `<path class="sparkle-float d2" d="M32 68 L34.5 74 L40.5 76.5 L34.5 79 L32 85 L29.5 79 L23.5 76.5 L29.5 74 Z" fill="#38bdf8"/>` : ''}
+          </g>
+        </svg>
+      `;
+    }
+
+    function getCuteBagSvg(animateReveal) {
+      // Light-blue canvas tote bag matching the uploaded souvenir bag with the exact attached gold line-art PNG
+      return `
+        <svg viewBox="0 0 220 228" xmlns="http://www.w3.org/2000/svg" aria-label="ภาพวาดกระเป๋าผ้าที่ระลึก มจร วิทยาเขตขอนแก่น">
+          <!-- Simple hand-drawn ground line -->
+          <line x1="34" y1="211" x2="186" y2="211" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>
+          <!-- Subtle sparkles -->
+          <g class="sparkle-float" stroke="#eab308" stroke-width="2.4" stroke-linecap="round">
+            <line x1="26" y1="62" x2="26" y2="76"/>
+            <line x1="19" y1="69" x2="33" y2="69"/>
+          </g>
+          <g class="sparkle-float d2" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round">
+            <line x1="194" y1="54" x2="194" y2="66"/>
+            <line x1="188" y1="60" x2="200" y2="60"/>
+          </g>
+          <g class="sparkle-float d3" stroke="#eab308" stroke-width="2" stroke-linecap="round">
+            <line x1="190" y1="146" x2="190" y2="156"/>
+            <line x1="185" y1="151" x2="195" y2="151"/>
+          </g>
+          <g class="${animateReveal ? 'bag-reveal' : 'rock-idle'}">
+            <!-- Back strap (pale mint-blue canvas loop) -->
+            <path d="M84 68 C84 18, 136 18, 136 68" fill="none" stroke="#b9dce6" stroke-width="14" stroke-linecap="round"/>
+            <path d="M84 68 C84 18, 136 18, 136 68" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Inner handle cutout line -->
+            <path d="M90 68 C90 28, 130 28, 130 68" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Left & Right front strap tabs -->
+            <rect x="74" y="60" width="12" height="14" rx="1.5" fill="#d3ebf2" stroke="#1e293b" stroke-width="2"/>
+            <rect x="134" y="60" width="12" height="14" rx="1.5" fill="#d3ebf2" stroke="#1e293b" stroke-width="2"/>
+            <!-- Canvas tote bag body (light sky blue) -->
+            <rect x="46" y="64" width="128" height="144" rx="4" fill="#d9eef7" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Soft side highlights -->
+            <line x1="52" y1="70" x2="52" y2="202" stroke="#ffffff" stroke-width="2.5" opacity="0.72" stroke-linecap="round"/>
+            <line x1="168" y1="70" x2="168" y2="202" stroke="#b6d6e4" stroke-width="2.5" opacity="0.82" stroke-linecap="round"/>
+            <!-- Top stitched hem line -->
+            <line x1="48" y1="74" x2="172" y2="74" stroke="#1e293b" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6"/>
+
+            <!-- Exact user-attached gold line-art PNG (transparent background) -->
+            <image href="data:image/png;base64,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" x="83" y="79" width="54" height="52" preserveAspectRatio="xMidYMid meet"/>
+
+            <!-- Bag typography matching the real souvenir tote -->
+            <text x="110" y="139" text-anchor="middle" fill="#0f2f64" font-family="Prompt, Sarabun, sans-serif" font-size="8" font-weight="700">“๑ ศตวรรษแห่ง</text>
+            <text x="110" y="151" text-anchor="middle" fill="#b98a12" font-family="Prompt, Sarabun, sans-serif" font-size="12.5" font-weight="700">ธรรมราชา</text>
+            <line x1="78" y1="154.5" x2="142" y2="154.5" stroke="#c99313" stroke-width="1.1"/>
+
+            <!-- Golden rounded banner -->
+            <rect x="74" y="158" width="72" height="29" rx="5.5" fill="#e5b81a" stroke="#b98a12" stroke-width="1.2"/>
+            <text x="110" y="167.2" text-anchor="middle" fill="#ffffff" font-family="Prompt, Sarabun, sans-serif" font-size="6.4" font-weight="600">สืบสานงานพ่อ</text>
+            <text x="110" y="175" text-anchor="middle" fill="#ffffff" font-family="Prompt, Sarabun, sans-serif" font-size="6.4" font-weight="600">ต่อยอดความดี</text>
+            <text x="110" y="182.5" text-anchor="middle" fill="#ffffff" font-family="Prompt, Sarabun, sans-serif" font-size="5.6" font-weight="600">ตามรอยพระบาทนิรันดร์”</text>
+
+            <!-- Bottom navy campus label -->
+            <text x="110" y="195.2" text-anchor="middle" fill="#0f2f64" font-family="Prompt, Sarabun, sans-serif" font-size="4.4" font-weight="600">ณ มหาวิทยาลัยมหาจุฬาลงกรณราชวิทยาลัย</text>
+            <text x="110" y="203.5" text-anchor="middle" fill="#0f2f64" font-family="Prompt, Sarabun, sans-serif" font-size="7.6" font-weight="700">วิทยาเขตขอนแก่น</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function getRockShatterSvg() {
+      return `
+        <svg viewBox="0 0 210 196" xmlns="http://www.w3.org/2000/svg" style="position:absolute; inset:0; pointer-events:none;">
+          <g class="rock-shatter-top">
+            <path d="M74 66 L134 64 L116 98 L88 94 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <g class="rock-shatter-left">
+            <path d="M48 92 L74 66 L94 114 L64 172 L44 148 Z" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+          <g class="rock-shatter-right">
+            <path d="M162 94 L134 64 L112 116 L144 172 L166 150 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function esc(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function randToken(len) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < (len || 4); i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+    }
+
+    function setLoading(show) {
+      document.getElementById('loader').classList.toggle('show', !!show);
+    }
+
+    function toast(msg, type) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type || '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3400);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#fae49f', '#e6ba4c', '#ec4899', '#34d399', '#60a5fa', '#ffffff'];
+      const parts = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 11,
+        vy: Math.random() * -10 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        life: 70 + Math.random() * 35,
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += 6;
+          p.life -= 1;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    function renderQrInto(el, text, size) {
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(el, {
+          text: String(text || ''),
+          width: size || 160,
+          height: size || 160,
+          colorDark: '#0b1338',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M,
+        });
+      } else {
+        el.textContent = text;
+      }
+    }
+
+    function buildStationUrl(station) {
+      const base = (appState.settings.webAppUrl || initData.webAppUrl || window.location.href.split('?')[0]).trim();
+      const sep = base.indexOf('?') >= 0 ? '&' : '?';
+      // openExternalBrowser=1 บังคับให้แอป LINE เปิดลิงก์ใน Google Chrome (Android) / Safari (iOS)
+      return `${base}${sep}station=${encodeURIComponent(station.code)}&token=${encodeURIComponent(station.token || '')}&openExternalBrowser=1`;
+    }
+
+    function buildRedeemUrl(participantId) {
+      const base = (appState.settings.webAppUrl || initData.webAppUrl || window.location.href.split('?')[0]).trim();
+      const sep = base.indexOf('?') >= 0 ? '&' : '?';
+      return `${base}${sep}redeem=${encodeURIComponent(participantId)}&openExternalBrowser=1`;
+    }
+
+    function openInExternalBrowser() {
+      const current = new URL(window.location.href);
+      current.searchParams.set('openExternalBrowser', '1');
+      const target = current.toString();
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (isAndroid) {
+        const noProto = target.replace(/^https?:\/\//i, '');
+        const scheme = /^https:/i.test(target) ? 'https' : 'http';
+        window.location.href = `intent://${noProto}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+      } else {
+        window.location.href = target;
+      }
+    }
+
+    function checkLineInAppBrowser() {
+      const box = document.getElementById('line-browser-alert');
+      if (!box) return;
+      const ua = navigator.userAgent || '';
+      const isLine = /\bLine\//i.test(ua);
+      if (!isLine) return;
+      // ถ้ามี openExternalBrowser=1 แล้วแต่ยังไม่หลุดออกจาก LINE (บางเวอร์ชัน) ให้แสดงปุ่มเปิด Chrome/Safari
+      box.innerHTML = `
+        <b>🌐 ตรวจพบการเปิดผ่านแอป LINE</b><br />
+        เพื่อเปิดกล้องหลังสแกน QR ได้เต็มประสิทธิภาพ กรุณาเปิดด้วย Google Chrome หรือ Safari
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold btn-sm" onclick="openInExternalBrowser()">เปิดด้วย Chrome / เบราว์เซอร์นอก</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="navigator.clipboard && navigator.clipboard.writeText(window.location.href).then(() => toast('คัดลอกลิงก์แล้ว วางใน Chrome ได้เลย', 'success'))">คัดลอกลิงก์</button>
+        </div>
+      `;
+      box.classList.add('show');
+    }
+
+    /* ============================================================
+     *  Navigation & Header Rendering
+     * ============================================================ */
+    function applySettingsHeader(settings) {
+      if (!settings) return;
+      appState.settings = Object.assign({}, appState.settings, settings);
+      document.getElementById('hdr-title').textContent = (settings.eventTitle || 'OPEN HOUSE 2026').toUpperCase();
+      document.getElementById('hdr-subtitle').textContent = settings.eventSubtitle || '';
+      document.getElementById('hdr-date').textContent = '📅 ' + (settings.eventDate || '');
+
+      const tokWrap = document.getElementById('manual-token-wrap');
+      if (tokWrap) tokWrap.style.display = settings.requireToken ? 'block' : 'none';
+
+      const qlCur = document.getElementById('ql-curriculum');
+      const qlMini = document.getElementById('ql-miniclass');
+      const qlEval = document.getElementById('ql-eval');
+      if (qlCur) { if (settings.curriculumUrl) { qlCur.href = settings.curriculumUrl; qlCur.style.display = 'flex'; } else qlCur.style.display = 'none'; }
+      if (qlMini) { if (settings.miniClassUrl) { qlMini.href = settings.miniClassUrl; qlMini.style.display = 'flex'; } else qlMini.style.display = 'none'; }
+      if (qlEval) { if (settings.evaluationUrl) { qlEval.href = settings.evaluationUrl; qlEval.style.display = 'flex'; } else qlEval.style.display = 'none'; }
+    }
+
+    function switchView(name) {
+      if ((name === 'passport' || name === 'scan' || name === 'reward') && !appState.participant) {
+        name = 'register';
+      }
+      if (appState.activeView === 'scan' && name !== 'scan') {
+        stopCameraScanner();
+      }
+      appState.activeView = name;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + (name === 'register' ? 'passport' : name));
+      if (navBtn) navBtn.classList.add('active');
+
+      document.getElementById('app-shell').classList.toggle('admin-wide', name === 'admin' && !!appState.adminPin);
+
+      if (name === 'reward' && appState.participant) renderRewardCoupon();
+      if (name === 'passport' && appState.participant) renderPassport();
+      if (name === 'scan') renderPhoneStationOptions();
+      if (name === 'admin' && appState.adminPin) refreshAdminDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setAuthTab(tab) {
+      document.getElementById('seg-new').classList.toggle('active', tab === 'new');
+      document.getElementById('seg-resume').classList.toggle('active', tab === 'resume');
+      document.getElementById('form-register').style.display = tab === 'new' ? 'block' : 'none';
+      document.getElementById('form-resume').style.display = tab === 'resume' ? 'block' : 'none';
+    }
+
+    function renderPendingQrNotice() {
+      const box = document.getElementById('pending-qr-alert');
+      if (!appState.pendingScan) {
+        box.classList.remove('show');
+        return;
+      }
+      const st = appState.stations.find(x => x.code === appState.pendingScan.stationCode);
+      const label = st ? st.name : appState.pendingScan.stationCode;
+      box.innerHTML = `✨ ตรวจพบการสแกน QR ของ <b>${esc(label)}</b><br />${appState.participant ? 'กำลังบันทึกแสตมป์...' : 'กรุณากรอกชื่อ-นามสกุลเพื่อรับแสตมป์จุดนี้ทันที!'}`;
+      box.classList.add('show');
+    }
+
+    /* ============================================================
+     *  Participant Flows
+     * ============================================================ */
+    function selectRole(role) {
+      const r = normRole(role);
+      document.getElementById('reg-role').value = r;
+      document.getElementById('role-btn-student').classList.toggle('selected', r === 'student');
+      document.getElementById('role-btn-teacher').classList.toggle('selected', r === 'teacher');
+    }
+
+    function renderPhoneStationOptions() {
+      const sel = document.getElementById('manual-station-select');
+      if (!sel) return;
+      const stampedSet = {};
+      (appState.stamps || []).forEach(s => { stampedSet[s.stationCode] = true; });
+      const active = appState.stations || [];
+      sel.innerHTML = active.map(st => {
+        const mark = stampedSet[st.code] ? '✓ ' : '';
+        return `<option value="${esc(st.code)}">${mark}${esc(st.code)} — ${esc(st.name)}</option>`;
+      }).join('');
+    }
+
+    function applyParticipantPayload(res) {
+      appState.participant = res.participant;
+      appState.stamps = res.stamps || [];
+      appState.stations = res.stations || appState.stations;
+      appState.progress = res.progress;
+      if (res.settings) applySettingsHeader(res.settings);
+      localStorage.setItem(LS_KEYS.PARTICIPANT_ID, res.participant.id);
+      const mp = document.getElementById('manual-phone');
+      if (mp && res.participant.phone) mp.value = res.participant.phone;
+      renderPhoneStationOptions();
+      renderPassport();
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('reg-name').value.trim();
+      const school = document.getElementById('reg-school').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const role = document.getElementById('reg-role').value || 'student';
+
+      showSavingAlert('กำลังบันทึกข้อมูล...', 'กำลังบันทึกรายชื่อลง Google Sheet');
+      try {
+        const res = await callApi('registerParticipant', { fullName, school, phone, role });
+        if (!res.ok) {
+          closeSavingAlert();
+          return showErrorAlert('ลงทะเบียนไม่สำเร็จ', res.error || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+        }
+        appState.bagCrackedPlayed = false;
+        applyParticipantPayload(res);
+        closeSavingAlert();
+        await showSuccessAlert(
+          res.resumed ? 'เข้าสู่ระบบสำเร็จ!' : 'ลงทะเบียนสำเร็จ!',
+          `${res.participant.fullName} (${res.participant.id}) • บันทึกลง Google Sheet เรียบร้อยแล้ว`
+        );
+        if (appState.pendingScan) {
+          await executeStamp(appState.pendingScan.stationCode, appState.pendingScan.token, 'QR-URL');
+          appState.pendingScan = null;
+          renderPendingQrNotice();
+        }
+        switchView('passport');
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('บันทึกไม่สำเร็จ', err.message);
+      }
+    }
+
+    async function handleResume(e) {
+      e.preventDefault();
+      const phone = document.getElementById('resume-phone').value.trim();
+      setLoading(true);
+      try {
+        const res = await callApi('resumeByPhone', phone);
+        if (!res.ok) return toast(res.error || 'ไม่พบบัตรเดิม', 'error');
+        applyParticipantPayload(res);
+        toast('เปิดบัตรเดิมเรียบร้อยแล้ว', 'success');
+        if (appState.pendingScan) {
+          await executeStamp(appState.pendingScan.stationCode, appState.pendingScan.token, 'QR-URL');
+          appState.pendingScan = null;
+          renderPendingQrNotice();
+        }
+        switchView('passport');
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function logoutParticipant() {
+      if (!confirm('ต้องการสลับผู้ใช้งานบนเครื่องนี้ใช่ไหม? (ข้อมูลแสตมป์ยังคงเก็บไว้ในระบบ ใช้เบอร์โทรดึงกลับมาได้)')) return;
+      localStorage.removeItem(LS_KEYS.PARTICIPANT_ID);
+      appState.participant = null;
+      appState.stamps = [];
+      appState.progress = null;
+      switchView('register');
+    }
+
+    function renderPassport() {
+      const p = appState.participant;
+      if (!p) return;
+      const role = normRole(p.role);
+      const totalSt = appState.stations.length;
+      const prog = appState.progress || { mode: 'all', requiredCount: totalSt || 11, currentCount: 0, baseGroupsDone: [], totalUniqueStamps: 0, eligible: false };
+
+      document.getElementById('p-avatar').innerHTML = getAvatarSvg(role);
+      document.getElementById('p-name').textContent = p.fullName;
+      document.getElementById('p-school').textContent = (p.school && p.school !== '-') ? p.school : (p.phone || '-');
+      document.getElementById('p-id').textContent = p.id;
+      const rTag = document.getElementById('p-role-tag');
+      rTag.className = 'role-tag ' + role;
+      rTag.textContent = role === 'teacher' ? 'คุณครู' : 'นักเรียน';
+
+      const unit = prog.mode === 'bases' ? 'ฐานหลัก' : 'ฐาน';
+      document.getElementById('prog-label').textContent = prog.mode === 'all'
+        ? 'ความคืบหน้าการสะสมครบทุกฐาน'
+        : (prog.mode === 'stations' ? 'ความคืบหน้าจำนวนบูทที่ไม่ซ้ำ' : 'ความคืบหน้าการสะสมฐานหลัก');
+      document.getElementById('prog-val').textContent = `${Math.min(prog.currentCount, prog.requiredCount)} / ${prog.requiredCount} ${unit}`;
+      document.getElementById('prog-fill').style.width = `${prog.requiredCount > 0 ? Math.min(100, Math.round((prog.currentCount / prog.requiredCount) * 100)) : 0}%`;
+      document.getElementById('total-stamps-label').textContent = `สแกนฐานไหนก่อนก็ได้ • สะสมแล้ว ${prog.totalUniqueStamps}/${totalSt} จุด`;
+
+      const stampMap = {};
+      appState.stamps.forEach(s => { stampMap[s.stationCode] = s; });
+
+      // Render heart icons matching the total number of configured active stations
+      const heartWrap = document.getElementById('heart-progress');
+      if (heartWrap) {
+        // ลงสีหัวใจเรียงจากซ้ายไปขวาตามจำนวนฐานที่สแกนได้จริง (สแกนฐานไหนก่อนก็ได้)
+        const filledCount = Math.min(appState.stations.length, prog.totalUniqueStamps || 0);
+        heartWrap.innerHTML = appState.stations.map((st, idx) => {
+          const filled = idx < filledCount;
+          return `
+            <span class="heart-item ${filled ? 'filled' : ''}" title="${filled ? 'สะสมแล้ว ' + (idx + 1) + '/' + appState.stations.length : 'รอสแกนฐานที่เหลือ'}">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                  fill="${filled ? '#ec4899' : 'rgba(255,255,255,0.12)'}"
+                  stroke="${filled ? '#f9a8d4' : 'rgba(255,255,255,0.34)'}"
+                  stroke-width="1.4" />
+              </svg>
+            </span>
+          `;
+        }).join('');
+      }
+
+      const inlineChip = document.getElementById('redeem-chip-inline');
+      if (p.redeemed) {
+        inlineChip.innerHTML = `<span class="status-badge dark-ok">✔ แลกของแล้ว</span>`;
+      } else if (prog.eligible) {
+        inlineChip.innerHTML = `<button type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:11.5px;" onclick="switchView('reward')">👜 เปิดกระเป๋าแลกของ</button>`;
+      } else {
+        inlineChip.innerHTML = `<span class="status-badge dark-warn">เหลืออีก ${Math.max(0, prog.requiredCount - prog.currentCount)} ${unit}</span>`;
+      }
+
+      // Group stations by BaseGroup
+      const grouped = {};
+      appState.stations.forEach(st => {
+        if (!grouped[st.baseGroup]) grouped[st.baseGroup] = [];
+        grouped[st.baseGroup].push(st);
+      });
+
+      const order = ['BASE1', 'BASE2', 'BASE3', 'BASE4', 'BASE5'];
+      Object.keys(grouped).forEach(k => { if (!order.includes(k)) order.push(k); });
+
+      const html = order
+        .filter(k => grouped[k] && grouped[k].length)
+        .map(k => {
+          const meta = BASE_META[k] || { label: k, time: '' };
+          const items = grouped[k];
+          const gridCls = items.length === 1 ? 'stamp-grid single' : 'stamp-grid';
+          return `
+            <div class="group-header">
+              <span class="group-badge">${esc(meta.label)}</span>
+              <span class="group-time">${esc(meta.time)}</span>
+            </div>
+            <div class="${gridCls}">
+              ${items.map(st => {
+                const got = stampMap[st.code];
+                return `
+                  <div class="stamp-tile ${got ? 'stamped' : ''}">
+                    <div class="stamp-top">
+                      <span class="stamp-code">${esc(st.code)}</span>
+                      <span class="stamp-seal">${got ? '✓' : '☆'}</span>
+                    </div>
+                    <div class="stamp-name">${esc(st.name)}</div>
+                    <div class="stamp-meta">${got ? '✔ รับแล้วเมื่อ ' + esc(fmtTime(got.scannedAt)) : esc(st.timeSlot || 'รอสแกน QR')}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('stamp-groups-container').innerHTML = html || '<p class="muted">ยังไม่มีข้อมูลฐาน/บูท</p>';
+    }
+
+    function replayBagCrack() {
+      appState.bagCrackedPlayed = false;
+      renderRewardCoupon();
+    }
+
+    function renderRewardCoupon() {
+      const container = document.getElementById('coupon-container');
+      const p = appState.participant;
+      const prog = appState.progress;
+      if (!p || !prog) return;
+
+      const role = normRole(p.role);
+      const unit = prog.mode === 'bases' ? 'ฐานหลัก' : 'ฐาน';
+      const ratio = prog.requiredCount > 0 ? Math.min(1, prog.currentCount / prog.requiredCount) : 0;
+
+      if (!prog.eligible) {
+        const remain = Math.max(0, prog.requiredCount - prog.currentCount);
+        const crackHint = ratio === 0
+          ? 'เริ่มสแกนฐานไหนก่อนก็ได้ เพื่อให้หินเริ่มมีรอยร้าว!'
+          : ratio < 0.5
+            ? 'หินเริ่มมีรอยร้าวแล้ว! สแกนต่อเพื่อปลดล็อกกระเป๋าน่ารัก'
+            : ratio < 0.85
+              ? 'ว้าว! แสงทองกำลังส่องออกมาจากหินแล้ว อีกนิดเดียว!'
+              : 'หินกำลังสั่นใกล้แตกแล้ว!! สแกนอีกนิดเดียวก็จะได้กระเป๋าแล้ว!';
+        container.innerHTML = `
+          <div class="coupon-box locked">
+            <div class="bag-stage">${getRockSvg(ratio)}</div>
+            <div style="font-size:17px; font-weight:700; color:var(--gold-light);">🪨 กระเป๋าหินยังไม่แตก!</div>
+            <div class="dim mt-2" style="color:#fde68a;">${crackHint}</div>
+            <div style="max-width:280px; margin:12px auto 6px;">
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${Math.round(ratio * 100)}%"></div>
+              </div>
+              <div style="font-size:13px; margin-top:6px; color:var(--text-muted);">
+                สะสมแล้ว <b>${prog.currentCount} / ${prog.requiredCount} ${unit}</b> • เหลืออีก <b>${remain} ${unit}</b>
+              </div>
+            </div>
+            <p class="dim mt-2" style="margin-bottom:14px;">
+              สแกนครบทุกฐานเมื่อไหร่ หินจะแตกกลายเป็น<b>กระเป๋าน่ารักๆ</b> พร้อมคูปอง QR แลกของที่ระลึกทันที!
+            </p>
+            <button type="button" class="btn btn-gold btn-block" onclick="switchView('scan')">📷 ไปสแกน QR ต่อ ให้ครบทุกฐาน</button>
+          </div>
+        `;
+        return;
+      }
+
+      const playCrack = !appState.bagCrackedPlayed;
+      const statusBadge = p.redeemed
+        ? `<span class="status-badge used">✔ แลกของที่ระลึกเรียบร้อยแล้ว ${p.redeemedAt ? '(' + esc(fmtTime(p.redeemedAt)) + ')' : ''}</span>`
+        : `<span class="status-badge ok">🎉 หินแตกแล้ว! พร้อมแลกของที่ระลึก</span>`;
+
+      container.innerHTML = `
+        <div class="coupon-box">
+          <div style="font-size:12px; font-weight:600; color:#9d174d; letter-spacing:0.6px;">MCU OPEN HOUSE 2026</div>
+          <div style="font-size:20px; font-weight:700; margin:2px 0 6px;">กระเป๋าคูปองแลกของที่ระลึก</div>
+          ${statusBadge}
+          <div class="bag-stage" id="unlocked-bag-stage">
+            ${playCrack ? '<div class="rock-glow-ring"></div>' : ''}
+            ${getCuteBagSvg(playCrack)}
+            ${playCrack ? getRockShatterSvg() : ''}
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" style="color:#9d174d; border-color:rgba(157,23,77,0.28); background:rgba(236,72,153,0.08); margin-bottom:8px;" onclick="replayBagCrack()">✨ ดูหินแตกกลายเป็นกระเป๋าอีกครั้ง</button>
+          <br />
+          <div class="coupon-user-row">
+            <div class="avatar-circle">${getAvatarSvg(role)}</div>
+            <div>
+              <div style="font-size:14px; font-weight:700; color:#101944;">${esc(p.fullName)}</div>
+              <div style="font-size:12px; color:#475569;">${esc(p.id)} • ${roleLabel(role)}</div>
+            </div>
+          </div>
+          <div><div class="qr-frame" id="reward-qr"></div></div>
+          <div style="font-size:12px; color:#334155; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            สะสมครบ <b>${prog.currentCount} / ${prog.requiredCount} ${unit}</b> เรียบร้อยแล้ว!<br />
+            ${p.redeemed ? 'ขอบคุณที่ร่วมสนุกในงานครับ!' : 'แสดงหน้าจอนี้ให้เจ้าหน้าที่โต๊ะลงทะเบียนสแกน/กดยืนยันรับของ'}
+          </div>
+        </div>
+      `;
+      renderQrInto(document.getElementById('reward-qr'), buildRedeemUrl(p.id), 165);
+      if (playCrack) {
+        appState.bagCrackedPlayed = true;
+        launchConfetti();
+      }
+    }
+
+    /* ============================================================
+     *  QR Scanning & Stamp Submission
+     * ============================================================ */
+    function parseScannedText(raw) {
+      const text = String(raw || '').trim();
+      // Full URL with query params
+      try {
+        const u = new URL(text);
+        const redeem = u.searchParams.get('redeem');
+        if (redeem) return { type: 'redeem', participantId: redeem.trim().toUpperCase() };
+        const st = u.searchParams.get('station');
+        if (st) return { type: 'station', stationCode: st.trim().toUpperCase(), token: (u.searchParams.get('token') || '').trim().toUpperCase() };
+      } catch (e) {}
+
+      // Fallback formats: "B1-GAME:G1A9" or "B1-GAME|G1A9" or plain "B1-GAME"
+      const parts = text.split(/[:|]/);
+      if (parts.length >= 2) {
+        return { type: 'station', stationCode: parts[0].trim().toUpperCase(), token: parts[1].trim().toUpperCase() };
+      }
+      return { type: 'station', stationCode: text.toUpperCase(), token: '' };
+    }
+
+    async function executeStamp(stationCode, token, method) {
+      if (!appState.participant) {
+        appState.pendingScan = { stationCode, token };
+        renderPendingQrNotice();
+        switchView('register');
+        return;
+      }
+      showSavingAlert('กำลังบันทึกแสตมป์...', 'กรุณารอสักครู่ กำลังส่งข้อมูลไปยัง Google Sheet');
+      try {
+        const res = await callApi('collectStamp', {
+          participantId: appState.participant.id,
+          stationCode,
+          token,
+          method: method || 'สแกน QR',
+        });
+        closeSavingAlert();
+        if (!res.ok) {
+          return showErrorAlert('บันทึกแสตมป์ไม่สำเร็จ', res.error || 'ไม่สามารถบันทึกแสตมป์ได้');
+        }
+        applyParticipantPayload(res);
+        if (res.duplicate) {
+          await showWarnAlert('แสตมป์ซ้ำ', res.message || 'คุณได้รับแสตมป์นี้ไปแล้ว');
+        } else {
+          launchConfetti();
+          const extra = res.progress && res.progress.eligible && !res.participant.redeemed
+            ? '\nครบทุกฐานแล้ว! ไปที่เมนู “แลกของ” เพื่อดูหินแตกกลายเป็นกระเป๋าผ้าได้เลย'
+            : '';
+          await showSuccessAlert('บันทึกแสตมป์สำเร็จ!', (res.message || 'บันทึกเรียบร้อยแล้ว') + extra);
+        }
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('เชื่อมต่อไม่สำเร็จ', err.message);
+      }
+    }
+
+    async function handlePhoneStamp(e) {
+      e.preventDefault();
+      const phone = document.getElementById('manual-phone').value.trim();
+      const stationCode = document.getElementById('manual-station-select').value;
+      const token = document.getElementById('manual-token').value.trim().toUpperCase();
+      if (!phone || !stationCode) return showErrorAlert('ข้อมูลไม่ครบ', 'กรุณากรอกเบอร์โทรศัพท์และเลือกฐาน/บูท');
+
+      showSavingAlert('กำลังบันทึกแสตมป์...', 'กำลังบันทึกข้อมูลลง Google Sheet');
+      try {
+        const res = await callApi('collectStampByPhone', { phone, stationCode, token, method: 'เบอร์โทรศัพท์' });
+        closeSavingAlert();
+        if (!res.ok) {
+          return showErrorAlert('บันทึกแสตมป์ไม่สำเร็จ', res.error || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+        }
+        document.getElementById('manual-token').value = '';
+        const isCurrent = appState.participant && res.participant.id === appState.participant.id;
+        if (isCurrent || !appState.participant) {
+          applyParticipantPayload(res);
+        }
+        if (res.duplicate) {
+          await showWarnAlert('แสตมป์ซ้ำ', res.message || 'คุณได้รับแสตมป์นี้ไปแล้ว');
+        } else {
+          launchConfetti();
+          await showSuccessAlert('บันทึกแสตมป์สำเร็จ!', `${res.message} (${res.participant.fullName})`);
+        }
+        if (isCurrent || !appState.participant) {
+          switchView(res.progress && res.progress.eligible && !res.duplicate ? 'reward' : 'passport');
+        }
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('บันทึกไม่สำเร็จ', err.message);
+      }
+    }
+
+    async function processDecodedQrText(decodedText, method) {
+      const parsed = parseScannedText(decodedText);
+      if (parsed.type === 'redeem') {
+        if (appState.adminPin) {
+          switchView('admin');
+          setAdminTab('redeem');
+          document.getElementById('staff-lookup-id').value = parsed.participantId;
+          await lookupParticipantById(parsed.participantId);
+        } else {
+          await showWarnAlert('ตรวจพบรหัสคูปอง', `รหัสคูปอง ${parsed.participantId} — กรุณาเข้าสู่ระบบเจ้าหน้าที่เพื่อยืนยันการแลกของ`);
+        }
+        return;
+      }
+      await executeStamp(parsed.stationCode, parsed.token, method || 'QR-CAM');
+      if (appState.participant) switchView('passport');
+    }
+
+    function explainCameraError(err) {
+      const name = (err && err.name) ? String(err.name) : '';
+      const msg = (err && err.message) ? String(err.message) : String(err || '');
+      if (/NotAllowed|PermissionDenied/i.test(name + ' ' + msg)) {
+        return 'เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง — กรุณากดอนุญาตสิทธิ์กล้องที่แถบที่อยู่เว็บ (URL) หรือกดปุ่ม “📸 ถ่ายรูป / เลือกรูป QR” เพื่อใช้กล้องมือถือสแกนแทนได้เลยครับ';
+      }
+      if (/NotFound|DevicesNotFound|Overconstrained/i.test(name + ' ' + msg)) {
+        return 'ไม่พบกล้องหลังในอุปกรณ์นี้ (ระบบตั้งค่าให้ใช้เฉพาะกล้องหลังเท่านั้น) — กดปุ่ม “📸 ถ่ายรูป / เลือกรูป QR” หรือบันทึกแสตมป์ด้วยเบอร์โทรด้านล่างครับ';
+      }
+      if (/NotReadable|TrackStart/i.test(name + ' ' + msg)) {
+        return 'กล้องกำลังถูกแอปหรือแท็บอื่นใช้งานอยู่ — กรุณาปิดแอปอื่นที่ใช้กล้องแล้วลองใหม่ หรือกด “📸 ถ่ายรูป / เลือกรูป QR” ครับ';
+      }
+      if (!window.isSecureContext) {
+        return 'การเปิดกล้องสดต้องเปิดผ่าน HTTPS หรือ localhost — กดปุ่ม “📸 ถ่ายรูป / เลือกรูป QR” เพื่อถ่ายรูปป้าย QR ได้ทันทีครับ';
+      }
+      if (isGasEnv || window.self !== window.top) {
+        return 'หน้าต่างนี้ถูกจำกัดสิทธิ์การเปิดกล้องสด (iframe) — กรุณากดปุ่ม “📸 ถ่ายรูป / เลือกรูป QR” ด้านบน หรือใช้กล้องมือถือ/แอป LINE สแกนป้าย QR ได้โดยตรงครับ';
+      }
+      return 'เปิดกล้องสดไม่สำเร็จ — กรุณากดปุ่ม “📸 ถ่ายรูป / เลือกรูป QR” หรือใช้กล้องมือถือ/แอป LINE สแกนป้าย QR ได้โดยตรงครับ';
+    }
+
+    async function handleQrImageFile(event) {
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const errEl = document.getElementById('scanner-error-msg');
+      errEl.style.display = 'none';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        errEl.textContent = 'โหลดตัวอ่าน QR Code ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือกรอกข้อมูลด้วยเบอร์โทรด้านล่างครับ';
+        errEl.style.display = 'block';
+        input.value = '';
+        return;
+      }
+
+      showSavingAlert('กำลังอ่าน QR Code...', 'กรุณารอสักครู่');
+      let fileQr = null;
+      try {
+        fileQr = new Html5Qrcode('qr-file-reader');
+        const decodedText = await fileQr.scanFile(file, false);
+        try { fileQr.clear(); } catch (e) {}
+        closeSavingAlert();
+        input.value = '';
+        await processDecodedQrText(decodedText, 'QR-PHOTO');
+      } catch (err) {
+        try { if (fileQr) fileQr.clear(); } catch (e) {}
+        closeSavingAlert();
+        input.value = '';
+        showErrorAlert('ไม่พบ QR Code ในรูป', 'กรุณาถ่ายหรือเลือกรูปป้าย QR Code ให้ชัดเจนแล้วลองใหม่อีกครั้งครับ');
+      }
+    }
+
+    async function startCameraScanner() {
+      const errEl = document.getElementById('scanner-error-msg');
+      errEl.style.display = 'none';
+      if (typeof Html5Qrcode === 'undefined') {
+        errEl.textContent = 'โหลดตัวสแกนกล้องไม่สำเร็จ กรุณากด “📸 ถ่ายรูป / เลือกรูป QR” หรือบันทึกแสตมป์ด้วยเบอร์โทรด้านล่างครับ';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        errEl.textContent = explainCameraError({ name: 'NotSupportedError' });
+        errEl.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('scanner-placeholder').style.display = 'none';
+      document.getElementById('qr-reader').style.display = 'block';
+      document.getElementById('btn-start-scan').style.display = 'none';
+      document.getElementById('btn-stop-scan').style.display = 'inline-flex';
+
+      const scanConfig = { fps: 10, qrbox: { width: 220, height: 220 } };
+      const onScanSuccess = async (decodedText) => {
+        await stopCameraScanner();
+        await processDecodedQrText(decodedText, 'QR-CAM');
+      };
+
+      // Strictly use REAR / BACK camera only (no front camera fallback)
+      const candidates = [{ facingMode: { exact: 'environment' } }];
+      try {
+        const cams = await Html5Qrcode.getCameras();
+        if (cams && cams.length) {
+          const rearCams = cams.filter(c => /back|rear|environment|facing back|กล้องหลัง/i.test(c.label || ''));
+          // Pick main rear camera first if labeled
+          rearCams.reverse().forEach(c => {
+            candidates.unshift(c.id);
+          });
+        }
+      } catch (e) {
+        // Ignore enumeration error; exact environment constraint will prompt permission
+      }
+
+      let lastErr = null;
+      for (const cam of candidates) {
+        try {
+          if (appState.html5Qr) {
+            try { await appState.html5Qr.clear(); } catch (e) {}
+          }
+          appState.html5Qr = new Html5Qrcode('qr-reader');
+          await appState.html5Qr.start(cam, scanConfig, onScanSuccess, () => {});
+          appState.scanning = true;
+          return;
+        } catch (err) {
+          lastErr = err;
+          appState.scanning = false;
+          if (/NotAllowed|PermissionDenied|SecurityError/i.test((err && err.name) || '')) {
+            break;
+          }
+        }
+      }
+
+      await stopCameraScanner();
+      errEl.textContent = explainCameraError(lastErr);
+      errEl.style.display = 'block';
+    }
+
+    async function stopCameraScanner() {
+      if (appState.html5Qr) {
+        if (appState.scanning) {
+          try { await appState.html5Qr.stop(); } catch (e) {}
+        }
+        try { await appState.html5Qr.clear(); } catch (e) {}
+      }
+      appState.scanning = false;
+      appState.html5Qr = null;
+      document.getElementById('qr-reader').style.display = 'none';
+      document.getElementById('scanner-placeholder').style.display = 'flex';
+      document.getElementById('btn-start-scan').style.display = 'inline-flex';
+      document.getElementById('btn-stop-scan').style.display = 'none';
+    }
+
+    /* ============================================================
+     *  Staff & Admin Console
+     * ============================================================ */
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      setLoading(true);
+      try {
+        const res = await callApi('staffLogin', pin);
+        if (!res.ok) return toast(res.error || 'รหัส PIN ไม่ถูกต้อง', 'error');
+        appState.adminPin = pin;
+        appState.adminRole = res.role;
+        localStorage.setItem(LS_KEYS.ADMIN_PIN, pin);
+        document.getElementById('admin-pin-input').value = '';
+        await refreshAdminDashboard();
+        if (initData.initialRedeem) {
+          setAdminTab('redeem');
+          document.getElementById('staff-lookup-id').value = initData.initialRedeem;
+          lookupParticipantById(initData.initialRedeem);
+          initData.initialRedeem = '';
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function adminLogout() {
+      localStorage.removeItem(LS_KEYS.ADMIN_PIN);
+      appState.adminPin = null;
+      appState.adminRole = null;
+      appState.adminData = null;
+      document.getElementById('admin-console').style.display = 'none';
+      document.getElementById('admin-login-card').style.display = 'block';
+      document.getElementById('app-shell').classList.remove('admin-wide');
+    }
+
+    function setAdminTab(tab) {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+      document.querySelectorAll('.admin-pane').forEach(p => p.style.display = 'none');
+      const target = document.getElementById('apane-' + tab);
+      if (target) target.style.display = 'block';
+    }
+
+    async function refreshAdminDashboard() {
+      if (!appState.adminPin) return;
+      setLoading(true);
+      try {
+        const res = await callApi('getAdminDashboard', appState.adminPin);
+        if (!res.ok) {
+          toast(res.error || 'เซสชันหมดอายุ', 'error');
+          adminLogout();
+          return;
+        }
+        appState.adminData = res;
+        appState.adminRole = res.role;
+        applySettingsHeader(res.settings);
+
+        document.getElementById('admin-login-card').style.display = 'none';
+        document.getElementById('admin-console').style.display = 'block';
+        document.getElementById('app-shell').classList.add('admin-wide');
+        document.getElementById('admin-role-title').textContent = res.role === 'admin' ? '👑 แผงควบคุมผู้ดูแลระบบ (Admin)' : '🪪 แผงควบคุมเจ้าหน้าที่ (Staff)';
+
+        const isAdmin = res.role === 'admin';
+        document.getElementById('atab-btn-stations').style.display = isAdmin ? 'inline-block' : 'none';
+        document.getElementById('atab-btn-settings').style.display = isAdmin ? 'inline-block' : 'none';
+
+        // KPIs
+        document.getElementById('kpi-users').textContent = res.summary.totalParticipants;
+        document.getElementById('kpi-stamps').textContent = res.summary.totalStamps;
+        document.getElementById('kpi-eligible').textContent = res.summary.eligibleCount;
+        document.getElementById('kpi-redeemed').textContent = res.summary.redeemedCount;
+
+        // Station bars
+        const maxCount = Math.max(1, ...res.stations.map(s => s.count || 0));
+        document.getElementById('admin-bars').innerHTML = res.stations.map(st => `
+          <div class="bar-row">
+            <div class="bar-top">
+              <span><b>${esc(st.code)}</b> ${esc(st.name)}</span>
+              <span style="color:var(--gold-light); font-weight:600;">${st.count || 0}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(((st.count || 0) / maxCount) * 100)}%"></div></div>
+          </div>
+        `).join('');
+
+        renderAdminParticipants();
+
+        if (isAdmin) {
+          renderAdminStations();
+          populateSettingsForm(res.settings, res.pins);
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderAdminParticipants() {
+      const data = appState.adminData;
+      if (!data) return;
+      const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+      const rows = (data.participants || []).filter(p => {
+        if (!q) return true;
+        return (p.id + ' ' + p.fullName + ' ' + p.school + ' ' + p.phone).toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('admin-participants-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center dim">ไม่พบข้อมูลผู้เข้าร่วม</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(p => {
+        const r = normRole(p.role);
+        let stHtml = '<span class="dim">ยังไม่ครบ</span>';
+        if (p.redeemed) stHtml = `<span class="status-badge dark-ok">แลกแล้ว</span>`;
+        else if (p.eligible) stHtml = `<span class="status-badge dark-warn">พร้อมแลก</span>`;
+        return `
+          <tr>
+            <td><b>${esc(p.id)}</b></td>
+            <td>${esc(p.fullName)}<div class="dim">${esc(p.phone)}</div></td>
+            <td><span class="role-tag role-tag-dark ${r}">${r === 'teacher' ? 'คุณครู' : 'นักเรียน'}</span></td>
+            <td>${esc(p.school)}</td>
+            <td>${p.basesCount}</td>
+            <td>${p.totalStamps}</td>
+            <td>${stHtml}</td>
+            <td>${p.fileUrl ? `<a href="${esc(p.fileUrl)}" target="_blank" rel="noopener" style="color:#fde68a; text-decoration:none;">📎 ดูไฟล์</a>` : '<span class="dim">-</span>'}</td>
+            <td>
+              <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 8px; font-size:11px;" onclick="jumpToRedeem('${esc(p.id)}')">ดู/แลก</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function jumpToRedeem(pid) {
+      setAdminTab('redeem');
+      document.getElementById('staff-lookup-id').value = pid;
+      lookupParticipantById(pid);
+    }
+
+    async function handleLookupParticipant(e) {
+      e.preventDefault();
+      await lookupParticipantById(document.getElementById('staff-lookup-id').value.trim().toUpperCase());
+    }
+
+    async function lookupParticipantById(pid) {
+      const box = document.getElementById('staff-redeem-result');
+      box.innerHTML = '';
+      setLoading(true);
+      try {
+        const res = await callApi('getParticipantForStaff', appState.adminPin, pid);
+        if (!res.ok) {
+          box.innerHTML = `<div class="card" style="border-color:#fb7185;">${esc(res.error)}</div>`;
+          return;
+        }
+        const p = res.participant;
+        const r = normRole(p.role);
+        const prog = res.progress;
+        const unit = prog.mode === 'bases' ? 'ฐานหลัก' : 'ฐาน';
+        const stampList = (res.stamps || []).map(s => `<li><b>${esc(s.stationCode)}</b> ${esc(s.stationName)} <span class="dim">(${esc(fmtTime(s.scannedAt))})</span></li>`).join('');
+        let actionBtn = '';
+        if (p.redeemed) {
+          actionBtn = `<div class="status-badge used mb-2">✔ รับของที่ระลึกแล้วเมื่อ ${esc(fmtTime(p.redeemedAt))} (${esc(p.redeemedBy)})</div>`;
+          if (appState.adminRole === 'admin') {
+            actionBtn += `<br /><button type="button" class="btn btn-danger btn-sm" onclick="handleResetRedeem('${esc(p.id)}')">ยกเลิกสถานะการแลก (Admin)</button>`;
+          }
+        } else if (prog.eligible) {
+          actionBtn = `<button type="button" class="btn btn-emerald btn-block" onclick="handleConfirmRedeem('${esc(p.id)}')">✔ ยืนยันมอบของที่ระลึก</button>`;
+        } else {
+          actionBtn = `<div class="status-badge dark-warn">ยังไม่ครบเกณฑ์ (${prog.currentCount}/${prog.requiredCount} ${unit})</div>`;
+        }
+
+        box.innerHTML = `
+          <div class="card" style="background:rgba(9,14,42,0.8);">
+            <div class="flex-between mb-2">
+              <div class="id-left">
+                <div class="avatar-circle" style="width:48px; height:48px;">${getAvatarSvg(r)}</div>
+                <div>
+                  <div style="font-size:17px; font-weight:700; color:var(--gold-light);">${esc(p.fullName)}</div>
+                  <div class="dim">${esc(p.id)} • ${roleLabel(r)} • ${esc(p.school)} • ${esc(p.phone)}</div>
+                </div>
+              </div>
+              <span class="status-badge ${prog.eligible ? 'dark-ok' : 'dark-warn'}">${prog.currentCount} / ${prog.requiredCount} ${unit}</span>
+            </div>
+            <ul style="padding-left:18px; margin:8px 0 12px; font-size:13px;">${stampList || '<li class="dim">ยังไม่มีแสตมป์</li>'}</ul>
+            ${actionBtn}
+          </div>
+        `;
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function handleConfirmRedeem(pid) {
+      showSavingAlert('กำลังบันทึกการแลกของ...', 'กำลังอัปเดตสถานะใน Google Sheet');
+      try {
+        const res = await callApi('redeemSouvenir', { pin: appState.adminPin, participantId: pid, staffNote: appState.adminRole === 'admin' ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่' });
+        closeSavingAlert();
+        if (!res.ok) return showErrorAlert('ยืนยันไม่สำเร็จ', res.error || 'กรุณาตรวจสอบสิทธิ์');
+        launchConfetti();
+        await showSuccessAlert('แลกของสำเร็จ!', res.message || 'ยืนยันการแลกของที่ระลึกเรียบร้อยแล้ว');
+        await lookupParticipantById(pid);
+        await refreshAdminDashboard();
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('เกิดข้อผิดพลาด', err.message);
+      }
+    }
+
+    async function handleResetRedeem(pid) {
+      if (!confirm('ยืนยันยกเลิกสถานะการแลกของที่ระลึกของ ' + pid + '?')) return;
+      setLoading(true);
+      try {
+        const res = await callApi('resetParticipantRedeem', appState.adminPin, pid);
+        if (!res.ok) return toast(res.error, 'error');
+        toast(res.message, 'success');
+        await lookupParticipantById(pid);
+        await refreshAdminDashboard();
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderAdminStations() {
+      const data = appState.adminData;
+      if (!data) return;
+      const warn = document.getElementById('webapp-url-warning');
+      warn.style.display = (!data.settings.webAppUrl) ? 'block' : 'none';
+
+      const list = document.getElementById('admin-stations-list');
+      list.innerHTML = data.stations.map(st => `
+        <div class="station-admin-item">
+          <div class="mini-qr" id="mini-qr-${esc(st.code)}"></div>
+          <div style="width:100%;">
+            <div class="flex-between">
+              <div>
+                <span class="stamp-code">${esc(st.code)}</span>
+                <span class="stamp-code" style="color:var(--gold-light);">${esc(st.baseGroup)}</span>
+                ${st.active ? '' : '<span class="status-badge dark-warn" style="font-size:10px; padding:2px 7px;">ปิดชั่วคราว</span>'}
+              </div>
+              <span class="dim">สแกนแล้ว <b style="color:var(--gold-light);">${st.count || 0}</b> ครั้ง</span>
+            </div>
+            <div style="font-size:15px; font-weight:600; margin-top:5px;">${esc(st.name)}</div>
+            <div class="dim">เวลา: ${esc(st.timeSlot || '-')} | Token: <b style="color:#f9a8d4;">${esc(st.token || '-')}</b></div>
+            <div class="station-actions">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyStationUrl('${esc(st.code)}')">📋 คัดลอกลิงก์</button>
+              <button type="button" class="btn btn-pink btn-sm" onclick="printSinglePoster('${esc(st.code)}')">🖨️ พิมพ์ป้าย QR</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="openStationModal('${esc(st.code)}')">✏️ แก้ไข</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="handleDeleteStation('${esc(st.code)}')">ลบ</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      data.stations.forEach(st => {
+        const el = document.getElementById('mini-qr-' + st.code);
+        if (el) renderQrInto(el, buildStationUrl(st), 84);
+      });
+    }
+
+    function copyStationUrl(code) {
+      const st = (appState.adminData.stations || []).find(x => x.code === code);
+      if (!st) return;
+      const url = buildStationUrl(st);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => toast('คัดลอกลิงก์ QR ของ ' + st.code + ' แล้ว', 'success'));
+      } else {
+        prompt('คัดลอกลิงก์ด้านล่าง:', url);
+      }
+    }
+
+    function toggleOtherGroupInput() {
+      const val = document.getElementById('st-group').value;
+      const wrap = document.getElementById('st-group-other-wrap');
+      const input = document.getElementById('st-group-other');
+      const isOther = val === 'OTHER';
+      wrap.style.display = isOther ? 'block' : 'none';
+      input.required = isOther;
+    }
+
+    function openStationModal(code) {
+      const st = code ? (appState.adminData.stations || []).find(x => x.code === code) : null;
+      document.getElementById('modal-station-title').textContent = st ? `แก้ไขฐาน ${st.code}` : 'เพิ่มฐาน/บูทใหม่';
+      const codeInput = document.getElementById('st-code');
+      codeInput.value = st ? st.code : '';
+      codeInput.readOnly = !!st;
+
+      const knownGroups = ['BASE1', 'BASE2', 'BASE3', 'BASE4', 'BASE5'];
+      const groupSel = document.getElementById('st-group');
+      const otherInput = document.getElementById('st-group-other');
+      if (st) {
+        if (knownGroups.includes(st.baseGroup)) {
+          groupSel.value = st.baseGroup;
+          otherInput.value = '';
+        } else {
+          groupSel.value = 'OTHER';
+          otherInput.value = st.name || st.baseGroup || '';
+        }
+      } else {
+        groupSel.value = 'BASE1';
+        otherInput.value = '';
+      }
+      toggleOtherGroupInput();
+
+      document.getElementById('st-time').value = st ? st.timeSlot : '09.20–10.20 น.';
+      document.getElementById('st-order').value = st ? st.sortOrder : ((appState.adminData.stations || []).length + 1);
+      document.getElementById('st-owner').value = st ? st.owner : '';
+      document.getElementById('st-desc').value = st ? st.description : '';
+      document.getElementById('st-token').value = st ? (st.token || randToken(4)) : randToken(4);
+      document.getElementById('st-active').checked = st ? st.active !== false : true;
+      document.getElementById('modal-station').classList.add('open');
+    }
+
+    function regenTokenField() {
+      document.getElementById('st-token').value = randToken(4);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openScheduleModal() {
+      document.getElementById('modal-schedule').classList.add('open');
+    }
+
+    async function handleSaveStation(e) {
+      e.preventDefault();
+      const groupSel = document.getElementById('st-group');
+      const selectedGroup = groupSel.value;
+      const otherText = document.getElementById('st-group-other').value.trim();
+      if (selectedGroup === 'OTHER' && !otherText) {
+        return toast('กรุณาระบุชื่อกลุ่มฐาน / ชื่อฐานเพิ่มเติม', 'error');
+      }
+      const derivedName = selectedGroup === 'OTHER'
+        ? otherText
+        : (BASE_META[selectedGroup] ? BASE_META[selectedGroup].label : groupSel.options[groupSel.selectedIndex].text);
+
+      const obj = {
+        code: document.getElementById('st-code').value.trim().toUpperCase(),
+        baseGroup: selectedGroup,
+        name: derivedName,
+        timeSlot: document.getElementById('st-time').value.trim(),
+        sortOrder: parseInt(document.getElementById('st-order').value, 10) || 99,
+        owner: document.getElementById('st-owner').value.trim(),
+        description: document.getElementById('st-desc').value.trim(),
+        token: document.getElementById('st-token').value.trim().toUpperCase() || randToken(4),
+        active: document.getElementById('st-active').checked,
+      };
+      showSavingAlert('กำลังบันทึกฐานกิจกรรม...', 'กำลังอัปเดตข้อมูลลง Google Sheet');
+      try {
+        const res = await callApi('saveStation', appState.adminPin, obj);
+        closeSavingAlert();
+        if (!res.ok) return showErrorAlert('บันทึกไม่สำเร็จ', res.error);
+        closeModal('modal-station');
+        await showSuccessAlert('บันทึกฐานสำเร็จ!', res.message);
+        await refreshAdminDashboard();
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('เกิดข้อผิดพลาด', err.message);
+      }
+    }
+
+    async function handleDeleteStation(code) {
+      if (!confirm(`ยืนยันลบฐาน/บูท ${code} ออกจากระบบ?`)) return;
+      setLoading(true);
+      try {
+        const res = await callApi('deleteStation', appState.adminPin, code);
+        if (!res.ok) return toast(res.error, 'error');
+        toast(res.message, 'success');
+        await refreshAdminDashboard();
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function populateSettingsForm(settings, pins) {
+      document.getElementById('set-webapp-url').value = settings.webAppUrl || '';
+      document.getElementById('set-title').value = settings.eventTitle || '';
+      document.getElementById('set-date').value = settings.eventDate || '';
+      document.getElementById('set-subtitle').value = settings.eventSubtitle || '';
+      document.getElementById('set-rule').value = settings.rewardRuleMode || 'all';
+      document.getElementById('set-req').value = settings.requiredCount || 11;
+      document.getElementById('set-req-token').checked = !!settings.requireToken;
+      document.getElementById('set-cur-url').value = settings.curriculumUrl || '';
+      document.getElementById('set-mini-url').value = settings.miniClassUrl || '';
+      document.getElementById('set-eval-url').value = settings.evaluationUrl || '';
+      if (pins) {
+        document.getElementById('set-staff-pin').value = pins.staffPin || '';
+        document.getElementById('set-admin-pin').value = pins.adminPin || '';
+      }
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const newStaff = document.getElementById('set-staff-pin').value.trim();
+      const newAdmin = document.getElementById('set-admin-pin').value.trim();
+      const payload = {
+        webAppUrl: document.getElementById('set-webapp-url').value.trim(),
+        eventTitle: document.getElementById('set-title').value.trim(),
+        eventDate: document.getElementById('set-date').value.trim(),
+        eventSubtitle: document.getElementById('set-subtitle').value.trim(),
+        rewardRuleMode: document.getElementById('set-rule').value,
+        requiredCount: parseInt(document.getElementById('set-req').value, 10) || 3,
+        requireToken: document.getElementById('set-req-token').checked,
+        curriculumUrl: document.getElementById('set-cur-url').value.trim(),
+        miniClassUrl: document.getElementById('set-mini-url').value.trim(),
+        evaluationUrl: document.getElementById('set-eval-url').value.trim(),
+        staffPin: newStaff,
+        adminPin: newAdmin,
+      };
+      showSavingAlert('กำลังบันทึกการตั้งค่า...', 'กำลังอัปเดตข้อมูลลง Google Sheet');
+      try {
+        const res = await callApi('saveSettings', appState.adminPin, payload);
+        closeSavingAlert();
+        if (!res.ok) return showErrorAlert('บันทึกไม่สำเร็จ', res.error);
+        if (newAdmin && appState.adminRole === 'admin') {
+          appState.adminPin = newAdmin;
+          localStorage.setItem(LS_KEYS.ADMIN_PIN, newAdmin);
+        }
+        await showSuccessAlert('บันทึกการตั้งค่าสำเร็จ!', res.message);
+        await refreshAdminDashboard();
+      } catch (err) {
+        closeSavingAlert();
+        showErrorAlert('เกิดข้อผิดพลาด', err.message);
+      }
+    }
+
+    /* ---------------- Printable QR Posters ---------------- */
+    function renderPostersAndPrint(stations, single) {
+      const grid = document.getElementById('poster-grid');
+      const s = appState.settings;
+      grid.innerHTML = stations.map(st => {
+        const bLabel = (BASE_META[st.baseGroup] ? BASE_META[st.baseGroup].label : st.baseGroup);
+        return `
+          <div class="poster-card ${single ? 'single-mode' : ''}">
+            <div class="poster-head">${esc(s.eventTitle || 'Open House 2026')} • ${esc(s.eventSubtitle || 'มจร วิทยาเขตขอนแก่น')}</div>
+            <div class="poster-base">${esc(bLabel)}</div>
+            <div class="poster-name">${esc(st.name)}</div>
+            <div class="poster-time">${esc(st.timeSlot || '')} ${st.owner ? '• ' + esc(st.owner) : ''}</div>
+            <div><div class="poster-qr" id="pqr-${esc(st.code)}"></div></div>
+            <div><span class="poster-code">รหัสสำรอง: ${esc(st.code)} &nbsp;|&nbsp; Token: ${esc(st.token || '-')}</span></div>
+            <div class="poster-foot">สแกนด้วยกล้องมือถือหรือแอป LINE เพื่อสะสมแสตมป์ออนไลน์<br />${esc(s.eventDate || '')}</div>
+          </div>
+        `;
+      }).join('');
+      stations.forEach(st => {
+        const el = document.getElementById('pqr-' + st.code);
+        if (el) renderQrInto(el, buildStationUrl(st), single ? 260 : 185);
+      });
+      setTimeout(() => window.print(), 180);
+    }
+
+    function printAllPosters() {
+      const activeStations = (appState.adminData.stations || []).filter(s => s.active);
+      if (!activeStations.length) return toast('ไม่มีฐานที่เปิดใช้งาน', 'warn');
+      renderPostersAndPrint(activeStations, false);
+    }
+
+    function printSinglePoster(code) {
+      const st = (appState.adminData.stations || []).find(s => s.code === code);
+      if (!st) return;
+      renderPostersAndPrint([st], true);
+    }
+
+    /* ---------------- CSV Export ---------------- */
+    function exportParticipantsCsv() {
+      const rows = (appState.adminData && appState.adminData.participants) || [];
+      if (!rows.length) return toast('ยังไม่มีข้อมูลผู้เข้าร่วม', 'warn');
+      const header = ['ParticipantID', 'FullName', 'Role', 'School', 'Phone', 'BasesCount', 'TotalStamps', 'Eligible', 'Redeemed', 'RedeemedAt'];
+      const lines = [header.join(',')];
+      rows.forEach(p => {
+        const vals = [p.id, p.fullName, roleLabel(p.role), p.school, "'" + p.phone, p.basesCount, p.totalStamps, p.eligible ? 'YES' : 'NO', p.redeemed ? 'YES' : 'NO', p.redeemedAt || ''];
+        lines.push(vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mcu-openhouse-2026-stamps.csv';
+      a.click();
+    }
+
+    /* ============================================================
+     *  Bootstrapping on Load
+     * ============================================================ */
+    async function boot() {
+      // Render cute SVG avatars in the role selector right away
+      const avSt = document.getElementById('preview-av-student');
+      const avTc = document.getElementById('preview-av-teacher');
+      if (avSt) avSt.innerHTML = getAvatarSvg('student');
+      if (avTc) avTc.innerHTML = getAvatarSvg('teacher');
+
+      const demoBanner = document.getElementById('demo-banner');
+      if (demoBanner) demoBanner.remove();
+      checkLineInAppBrowser();
+      if (initData.settings) {
+        applySettingsHeader(initData.settings);
+      }
+      if (initData.initialStation) {
+        appState.pendingScan = { stationCode: initData.initialStation, token: initData.initialToken || '' };
+      }
+
+      try {
+        const bootRes = await callApi('getBootstrapData');
+        if (bootRes.ok) {
+          appState.stations = bootRes.stations || [];
+          renderPhoneStationOptions();
+          if (bootRes.settings) applySettingsHeader(bootRes.settings);
+        }
+      } catch (e) {}
+
+      // If opened by staff scanning a participant coupon (?redeem=MCU-1001)
+      if (initData.initialRedeem) {
+        const savedPin = localStorage.getItem(LS_KEYS.ADMIN_PIN);
+        if (savedPin) {
+          appState.adminPin = savedPin;
+          switchView('admin');
+          setAdminTab('redeem');
+          document.getElementById('staff-lookup-id').value = initData.initialRedeem;
+          await refreshAdminDashboard();
+          await lookupParticipantById(initData.initialRedeem);
+          return;
+        } else {
+          switchView('admin');
+          toast(`กรุณากรอก PIN เจ้าหน้าที่เพื่อตรวจสอบคูปอง ${initData.initialRedeem}`, 'warn');
+          return;
+        }
+      }
+
+      // Restore participant session
+      const savedPid = localStorage.getItem(LS_KEYS.PARTICIPANT_ID);
+      if (savedPid) {
+        setLoading(true);
+        try {
+          const pRes = await callApi('getParticipantState', savedPid);
+          if (pRes.ok) {
+            applyParticipantPayload(pRes);
+            if (appState.pendingScan) {
+              await executeStamp(appState.pendingScan.stationCode, appState.pendingScan.token, 'QR-URL');
+              appState.pendingScan = null;
+            }
+            switchView('passport');
+            renderPendingQrNotice();
+            return;
+          } else {
+            localStorage.removeItem(LS_KEYS.PARTICIPANT_ID);
+          }
+        } catch (e) {} finally {
+          setLoading(false);
+        }
+      }
+
+      renderPendingQrNotice();
+      switchView('register');
+    }
+
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
